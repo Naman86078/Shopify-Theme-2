@@ -1,0 +1,34 @@
+{
+  "sections": {
+    "hero_banner": {
+      "type": "hero-banner",
+      "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "heading": "YOUR PRODUCTS\nARE GREAT.",
+            "button_label": "SHOP PRODUCT"
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "heading": "TECHNOLOGY HACK\nYOU WON'T GET.",
+            "button_label": "SHOP PRODUCT"
+          }
+        }
+      },
+      "block_order": [
+        "slide_1",
+        "slide_2"
+      ],
+      "settings": {
+        "background_color": "#EDF1F3",
+        "text_color": "#272727"
+      }
+    }
+  },
+  "order": [
+    "hero_banner"
+  ]
+}
