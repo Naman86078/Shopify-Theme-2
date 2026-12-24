@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero_banner": {
@@ -6,15 +15,19 @@
         "slide_1": {
           "type": "slide",
           "settings": {
+            "image": "shopify://shop_images/24.avif",
             "heading": "YOUR PRODUCTS\nARE GREAT.",
-            "button_label": "SHOP PRODUCT"
+            "button_label": "SHOP PRODUCT",
+            "button_link": ""
           }
         },
         "slide_2": {
           "type": "slide",
           "settings": {
+            "image": "shopify://shop_images/42.png",
             "heading": "TECHNOLOGY HACK\nYOU WON'T GET.",
-            "button_label": "SHOP PRODUCT"
+            "button_label": "SHOP PRODUCT",
+            "button_link": ""
           }
         }
       },
@@ -23,12 +36,165 @@
         "slide_2"
       ],
       "settings": {
-        "background_color": "#EDF1F3",
+        "background_color": "#edf1f3",
         "text_color": "#272727"
+      }
+    },
+    "features_q7qcHK": {
+      "type": "features",
+      "blocks": {
+        "feature_jgnEpC": {
+          "type": "feature",
+          "settings": {
+            "icon": "shopping-cart",
+            "heading": "FREE DELIVERY",
+            "description": "Enjoy free delivery on your orders and get your favorite products delivered straight to your doorstep at no extra cost!"
+          }
+        },
+        "feature_8YzWLj": {
+          "type": "feature",
+          "settings": {
+            "icon": "award",
+            "heading": "QUALITY GUARANTEE",
+            "description": "Shop with confidence! We’re committed to delivering quality products you can trust, every time."
+          }
+        },
+        "feature_ApVgKA": {
+          "type": "feature",
+          "settings": {
+            "icon": "tag",
+            "heading": "DAILY OFFERS",
+            "description": "Enjoy exciting daily deals and exclusive discounts on your favorite gadgets and accessories. Shop more, save more every day!"
+          }
+        },
+        "feature_CcVxee": {
+          "type": "feature",
+          "settings": {
+            "icon": "shield-check",
+            "heading": "100% SECURE PAYMENT",
+            "description": "Shop with confidence using secure payment options that keep your transactions safe and your information protected."
+          }
+        }
+      },
+      "block_order": [
+        "feature_jgnEpC",
+        "feature_8YzWLj",
+        "feature_ApVgKA",
+        "feature_CcVxee"
+      ],
+      "name": "Features Bar",
+      "settings": {
+        "background_color": "#ffffff",
+        "icon_color": "#72aec8",
+        "heading_color": "#272727",
+        "text_color": "#7a7a7a",
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
+    },
+    "product_carousel": {
+      "type": "product-carousel",
+      "settings": {
+        "heading": "MOBILE PRODUCTS",
+        "link_label": "GO TO SHOP",
+        "link_url": "",
+        "collection": "smartphones",
+        "products_to_show": 8,
+        "background_color": "#ffffff",
+        "accent_color": "#72aec8",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "product_carousel_zeVbQ3": {
+      "type": "product-carousel",
+      "name": "Product Carousel",
+      "settings": {
+        "heading": "SMART WATCHES",
+        "link_label": "GO TO SHOP",
+        "link_url": "",
+        "collection": "smartwatches",
+        "products_to_show": 8,
+        "background_color": "#ffffff",
+        "accent_color": "#72aec8",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "promo_banner_3qCqtk": {
+      "type": "promo-banner",
+      "name": "Promo Banner",
+      "settings": {
+        "subheading": "10% OFF",
+        "heading": "NEW YEAR SALE",
+        "button_label": "SHOP SALE",
+        "button_link": "",
+        "image": "shopify://shop_images/54.png",
+        "background_color": "#edf1f3",
+        "text_color": "#272727",
+        "accent_color": "#72aec8",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "latest_posts": {
+      "type": "latest-posts",
+      "settings": {
+        "heading": "LATEST POSTS",
+        "link_label": "READ BLOGS",
+        "link_url": "",
+        "blog": "news",
+        "post_limit": 3,
+        "show_date": true,
+        "show_tag": true,
+        "background_color": "#ffffff",
+        "accent_color": "#72aec8",
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
+    },
+    "testimonials_8K3UjJ": {
+      "type": "testimonials",
+      "blocks": {
+        "testimonial_CHTDPH": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "The old rules may say we can’t protect our environment and promote economic growth at the same time, but in America, we’ve always used new technologies - we’ve used science; we’ve used research and development and discovery to make the old rules obsolete.",
+            "rating": 5,
+            "author": "Barack Obama"
+          }
+        },
+        "testimonial_8RRd48": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "A blog is a digital publication that can complement a website or exist independently. A blog may include articles, short posts, listicles, infographics, videos, and other digital content.",
+            "rating": 5,
+            "author": "JENNIE ROSE"
+          }
+        }
+      },
+      "block_order": [
+        "testimonial_CHTDPH",
+        "testimonial_8RRd48"
+      ],
+      "name": "Testimonials",
+      "settings": {
+        "background_color": "#ffffff",
+        "quote_mark_color": "#e6ecee",
+        "text_color": "#3a3a3a",
+        "accent_color": "#72aec8",
+        "padding_top": 72,
+        "padding_bottom": 72
       }
     }
   },
   "order": [
-    "hero_banner"
+    "hero_banner",
+    "features_q7qcHK",
+    "product_carousel",
+    "product_carousel_zeVbQ3",
+    "promo_banner_3qCqtk",
+    "latest_posts",
+    "testimonials_8K3UjJ"
   ]
 }

@@ -1,0 +1,258 @@
+<section
+  class="product-carousel"
+  id="ProductCarousel-{{ section.id }}"
+  style="
+    background-color: {{ section.settings.background_color }};
+    --pc-accent-color: {{ section.settings.accent_color }};
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="container">
+    <div class="product-carousel__header">
+      {% if section.settings.heading != blank %}
+        <h2 class="product-carousel__heading">{{ section.settings.heading }}</h2>
+      {% endif %}
+
+      {% if section.settings.link_label != blank %}
+        <a
+          href="{{ section.settings.link_url | default: section.settings.collection.url | default: routes.all_products_collection_url }}"
+          class="product-carousel__link"
+        >
+          {{ section.settings.link_label }}
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="product-carousel__viewport">
+      <div class="product-carousel__track" data-pc-track>
+        {% assign selected_collection = section.settings.collection %}
+        {% if selected_collection != blank and selected_collection.products_count > 0 %}
+          {% for product in selected_collection.products limit: section.settings.products_to_show %}
+            <article class="product-card">
+              <div class="product-card__media">
+                <a href="{{ product.url }}" class="product-card__image-link">
+                  {% if product.featured_image != blank %}
+                    {% assign product_alt = product.featured_image.alt | default: product.title | escape %}
+                    {{
+                      product.featured_image
+                      | image_url: width: 700
+                      | image_tag:
+                        class: 'product-card__img',
+                        loading: 'lazy',
+                        alt: product_alt
+                    }}
+                  {% else %}
+                    {{ 'product-1' | placeholder_svg_tag: 'product-card__placeholder' }}
+                  {% endif %}
+                </a>
+
+                {% if product.available and product.selected_or_first_available_variant %}
+                  <form method="post" action="{{ routes.cart_add_url }}" class="product-card__form">
+                    <input
+                      type="hidden"
+                      name="id"
+                      value="{{ product.selected_or_first_available_variant.id }}"
+                    >
+                    <button type="submit" class="product-card__btn">
+                      <span>Add to Cart</span>
+                      {% render 'icon', icon_name: 'shopping-cart', icon_size: 14, icon_stroke: 2 %}
+                    </button>
+                  </form>
+                {% else %}
+                  <a href="{{ product.url }}" class="product-card__btn product-card__btn--soldout">
+                    <span>Sold Out</span>
+                  </a>
+                {% endif %}
+              </div>
+
+              <div class="product-card__info">
+                <a href="{{ product.url }}" class="product-card__title">{{ product.title }}</a>
+                <span class="product-card__price">{{ product.price | money_without_trailing_zeros }}</span>
+              </div>
+            </article>
+          {% endfor %}
+        {% else %}
+          {% assign demo_titles = 'IPHONE 10,IPHONE 11,IPHONE 8,IPHONE 13' | split: ',' %}
+          {% assign demo_prices = '$980,$1100,$780,$1500' | split: ',' %}
+          {% for i in (0..3) %}
+            {% assign placeholder_num = i | plus: 1 %}
+            <article class="product-card">
+              <div class="product-card__media">
+                {{ 'product-' | append: placeholder_num | placeholder_svg_tag: 'product-card__placeholder' }}
+                <button type="button" class="product-card__btn" disabled>
+                  <span>Add to Cart</span>
+                  {% render 'icon', icon_name: 'shopping-cart', icon_size: 14, icon_stroke: 2 %}
+                </button>
+              </div>
+              <div class="product-card__info">
+                <span class="product-card__title">{{ demo_titles[i] }}</span>
+                <span class="product-card__price">{{ demo_prices[i] }}</span>
+              </div>
+            </article>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="product-carousel__dots" data-pc-dots aria-label="Product carousel pagination"></div>
+  </div>
+</section>
+
+<script>
+  (function() {
+    function initProductCarousel(root) {
+      if (!root) return;
+      const track = root.querySelector('[data-pc-track]');
+      const dotsContainer = root.querySelector('[data-pc-dots]');
+      if (!track || !dotsContainer) return;
+
+      const cards = Array.from(track.children);
+      let currentIndex = 0;
+      let startX = 0;
+      let isDragging = false;
+
+      function getPerPage() {
+        if (window.innerWidth <= 540) return 1;
+        if (window.innerWidth <= 900) return 2;
+        return 4;
+      }
+
+      function render() {
+        const perPage = getPerPage();
+        const maxIndex = Math.max(0, cards.length - perPage);
+
+        if (maxIndex === 0) {
+          currentIndex = 0;
+          track.style.transform = 'none';
+          dotsContainer.innerHTML = '';
+          dotsContainer.style.display = 'none';
+          return;
+        }
+
+        if (currentIndex > maxIndex) currentIndex = maxIndex;
+        if (currentIndex < 0) currentIndex = 0;
+
+        const offsetPercent = -(currentIndex * (100 / perPage));
+        track.style.transform = 'translateX(' + offsetPercent + '%)';
+
+        dotsContainer.innerHTML = '';
+        dotsContainer.style.display = 'flex';
+        for (let i = 0; i <= maxIndex; i++) {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'product-carousel__dot' + (i === currentIndex ? ' is-active' : '');
+          dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+          dot.addEventListener('click', function() {
+            currentIndex = i;
+            render();
+          });
+          dotsContainer.appendChild(dot);
+        }
+      }
+
+      track.addEventListener('touchstart', function(e) {
+        if (cards.length <= getPerPage()) return;
+        startX = e.touches[0].clientX;
+        isDragging = true;
+      }, { passive: true });
+
+      track.addEventListener('touchend', function(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        const diff = e.changedTouches[0].clientX - startX;
+        if (Math.abs(diff) > 40) {
+          currentIndex += diff < 0 ? 1 : -1;
+          render();
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', render);
+      render();
+    }
+
+    initProductCarousel(document.getElementById('ProductCarousel-{{ section.id }}'));
+
+    document.addEventListener('shopify:section:load', function(e) {
+      if (e.detail.sectionId === '{{ section.id }}') {
+        initProductCarousel(document.getElementById('ProductCarousel-{{ section.id }}'));
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product Carousel",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "MOBILE PRODUCTS"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "GO TO SHOP"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Link URL (optional)"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Price & hover accent color",
+      "default": "#72aec8"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Carousel"
+    }
+  ]
+}
+{% endschema %}

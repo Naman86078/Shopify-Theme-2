@@ -1,0 +1,464 @@
+<footer
+  class="site-footer"
+  id="Footer-{{ section.id }}"
+  style="
+    background-color: {{ section.settings.background_color }};
+    --footer-accent: {{ section.settings.accent_color }};
+    --footer-text: {{ section.settings.text_color }};
+    --footer-heading: {{ section.settings.heading_color }};
+  "
+>
+  {% if section.settings.show_newsletter %}
+    <div class="container site-footer__newsletter-wrap">
+      <div
+        class="site-footer__newsletter"
+        style="background-color: {{ section.settings.newsletter_bg }};"
+      >
+        <div class="site-footer__newsletter-copy">
+          {% if section.settings.newsletter_heading != blank %}
+            <h2 class="site-footer__newsletter-heading">{{ section.settings.newsletter_heading }}</h2>
+          {% endif %}
+          {% if section.settings.newsletter_text != blank %}
+            <p class="site-footer__newsletter-text">{{ section.settings.newsletter_text }}</p>
+          {% endif %}
+        </div>
+
+        <div class="site-footer__newsletter-form-wrap">
+          {% form 'customer', class: 'site-footer__newsletter-form' %}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <div class="site-footer__input-group">
+              <label for="NewsletterEmail-{{ section.id }}" class="visually-hidden">Email address</label>
+              <input
+                id="NewsletterEmail-{{ section.id }}"
+                type="email"
+                name="contact[email]"
+                class="site-footer__input"
+                placeholder="{{ section.settings.newsletter_placeholder | default: 'Your email address here' }}"
+                required
+                autocomplete="email"
+              >
+              <button type="submit" class="site-footer__submit">
+                {{ section.settings.newsletter_button | default: 'SUBSCRIBE' }}
+              </button>
+            </div>
+            {% if form.posted_successfully? %}
+              <p class="site-footer__form-msg site-footer__form-msg--success">Thanks for subscribing!</p>
+            {% elsif form.errors %}
+              <p class="site-footer__form-msg site-footer__form-msg--error">{{ form.errors | default_errors }}</p>
+            {% endif %}
+          {% endform %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if section.settings.show_instagram %}
+    <div class="container site-footer__insta-wrap">
+      {% if section.settings.insta_heading != blank %}
+        <h3 class="site-footer__insta-heading">{{ section.settings.insta_heading }}</h3>
+      {% endif %}
+      <div class="site-footer__insta-grid">
+        {% for i in (1..5) %}
+          {% assign img_key = 'insta_image_' | append: i %}
+          {% assign link_key = 'insta_link_' | append: i %}
+          {% assign insta_img = section.settings[img_key] %}
+          {% assign insta_link = section.settings[link_key] %}
+          <a
+            href="{{ insta_link | default: '#' }}"
+            class="site-footer__insta-item"
+          >
+            {% if insta_img != blank %}
+              {% assign insta_alt = insta_img.alt | default: 'Instagram post' | escape %}
+              {{
+                insta_img
+                | image_url: width: 500
+                | image_tag:
+                  class: 'site-footer__insta-img',
+                  loading: 'lazy',
+                  alt: insta_alt
+              }}
+            {% else %}
+              {{ 'product-' | append: i | placeholder_svg_tag: 'site-footer__insta-placeholder' }}
+            {% endif %}
+            <span class="site-footer__insta-overlay" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+            </span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="container site-footer__main">
+    <div class="site-footer__grid">
+      <div class="site-footer__col site-footer__col--brand">
+        <a href="{{ routes.root_url }}" class="site-footer__logo">
+          {% if section.settings.logo != blank %}
+            {% assign logo_alt = section.settings.logo.alt | default: section.settings.logo_text | default: shop.name | escape %}
+            {{
+              section.settings.logo
+              | image_url: width: 320
+              | image_tag:
+                class: 'site-footer__logo-img',
+                loading: 'lazy',
+                alt: logo_alt
+            }}
+          {% else %}
+            {{ section.settings.logo_text | default: shop.name }}<span class="site-footer__logo-dot">.</span>
+          {% endif %}
+        </a>
+
+        {% if section.settings.brand_description != blank %}
+          <p class="site-footer__desc">{{ section.settings.brand_description }}</p>
+        {% endif %}
+
+        <div class="site-footer__socials">
+          {% if section.settings.social_instagram != blank %}
+            <a href="{{ section.settings.social_instagram }}" aria-label="Instagram" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+          {% endif %}
+          {% if section.settings.social_linkedin != blank %}
+            <a href="{{ section.settings.social_linkedin }}" aria-label="LinkedIn" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+          {% endif %}
+          {% if section.settings.social_youtube != blank %}
+            <a href="{{ section.settings.social_youtube }}" aria-label="YouTube" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="#fff"/></svg>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="site-footer__col">
+        <h3 class="site-footer__heading">{{ section.settings.menu_1_heading }}</h3>
+        <ul class="site-footer__list">
+          <li><a href="{{ routes.root_url }}">Home</a></li>
+          <li><a href="/pages/about">About</a></li>
+          <li><a href="{{ routes.all_products_collection_url }}">Shop</a></li>
+          <li><a href="/blogs/news">Blogs</a></li>
+          <li><a href="/pages/contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="site-footer__col">
+        <h3 class="site-footer__heading">{{ section.settings.menu_2_heading }}</h3>
+        <ul class="site-footer__list">
+          <li><a href="#">Track Your Order</a></li>
+          <li><a href="#">Returns Policies</a></li>
+          <li><a href="#">Shipping + Delivery</a></li>
+          <li><a href="/pages/contact">Contact Us</a></li>
+          <li><a href="#">FAQs</a></li>
+        </ul>
+      </div>
+
+      <div class="site-footer__col">
+        <h3 class="site-footer__heading">{{ section.settings.contact_heading }}</h3>
+        {% if section.settings.email_label != blank or section.settings.email != blank %}
+          <p class="site-footer__contact-text">
+            {{ section.settings.email_label }}<br>
+            {% if section.settings.email != blank %}
+              <a href="mailto:{{ section.settings.email }}" class="site-footer__contact-link">{{ section.settings.email }}</a>
+            {% endif %}
+          </p>
+        {% endif %}
+        {% if section.settings.phone_label != blank or section.settings.phone != blank %}
+          <p class="site-footer__contact-text">
+            {{ section.settings.phone_label }}<br>
+            {% if section.settings.phone != blank %}
+              <a href="tel:{{ section.settings.phone | remove: ' ' }}" class="site-footer__contact-link">{{ section.settings.phone }}</a>
+            {% endif %}
+          </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="site-footer__bottom">
+    <div class="container site-footer__bottom-inner">
+      <div class="site-footer__meta">
+        {% if section.settings.show_shipping %}
+          <div class="site-footer__meta-group">
+            <span>We ship with:</span>
+            <span class="site-footer__badge site-footer__badge--dhl">DHL</span>
+          </div>
+        {% endif %}
+
+        {% if section.settings.show_payments %}
+          <div class="site-footer__meta-group">
+            <span>Payment options:</span>
+            <div class="site-footer__payments">
+              {% if shop.enabled_payment_types.size > 0 %}
+                {% for type in shop.enabled_payment_types %}
+                  {{ type | payment_type_svg_tag: class: 'site-footer__payment-icon' }}
+                {% endfor %}
+              {% else %}
+                <span class="site-footer__badge">VISA</span>
+                <span class="site-footer__badge">MC</span>
+                <span class="site-footer__badge">PayPal</span>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if section.settings.copyright_text != blank %}
+        <p class="site-footer__copyright">{{ section.settings.copyright_text }}</p>
+      {% endif %}
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "max_blocks": 5,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "newsletter_bg",
+      "label": "Newsletter box background",
+      "default": "#212529"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#272727"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#7a7a7a"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#72aec8"
+    },
+    {
+      "type": "header",
+      "content": "Newsletter"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "Show newsletter bar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "Heading",
+      "default": "SUBSCRIBE US NOW"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_text",
+      "label": "Description",
+      "default": "Get latest news, updates and deals directly mailed to your inbox."
+    },
+    {
+      "type": "text",
+      "id": "newsletter_placeholder",
+      "label": "Input placeholder",
+      "default": "Your email address here"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_button",
+      "label": "Button label",
+      "default": "SUBSCRIBE"
+    },
+    {
+      "type": "header",
+      "content": "Instagram Gallery"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_instagram",
+      "label": "Show Instagram gallery",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "insta_heading",
+      "label": "Gallery heading",
+      "default": "SHOP OUR INSTA"
+    },
+    {
+      "type": "image_picker",
+      "id": "insta_image_1",
+      "label": "Photo 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "insta_image_2",
+      "label": "Photo 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "insta_image_3",
+      "label": "Photo 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "insta_image_4",
+      "label": "Photo 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "insta_image_5",
+      "label": "Photo 5"
+    },
+    {
+      "type": "header",
+      "content": "Brand & Socials"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Footer logo image"
+    },
+    {
+      "type": "text",
+      "id": "logo_text",
+      "label": "Logo text",
+      "default": "MiniStore"
+    },
+    {
+      "type": "textarea",
+      "id": "brand_description",
+      "label": "Description",
+      "default": "Nisi, purus vitae, ultrices nunc. Sit ac sit suscipit hendrerit. Gravida massa volutpat aenean odio erat nullam fringilla."
+    },
+    {
+      "type": "url",
+      "id": "social_instagram",
+      "label": "Instagram URL"
+    },
+    {
+      "type": "url",
+      "id": "social_linkedin",
+      "label": "LinkedIn URL"
+    },
+    {
+      "type": "url",
+      "id": "social_youtube",
+      "label": "YouTube URL"
+    },
+    {
+      "type": "header",
+      "content": "Menu Headings"
+    },
+    {
+      "type": "text",
+      "id": "menu_1_heading",
+      "label": "Quick links heading",
+      "default": "QUICK LINKS"
+    },
+    {
+      "type": "text",
+      "id": "menu_2_heading",
+      "label": "Help & info heading",
+      "default": "HELP & INFO"
+    },
+    {
+      "type": "header",
+      "content": "Contact"
+    },
+    {
+      "type": "text",
+      "id": "contact_heading",
+      "label": "Contact heading",
+      "default": "CONTACT US"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email text",
+      "default": "Do you have any queries or suggestions?"
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "Email address",
+      "default": "yourinfo@gmail.com"
+    },
+    {
+      "type": "text",
+      "id": "phone_label",
+      "label": "Phone text",
+      "default": "If you need support? Just give us a call."
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "Phone number",
+      "default": "+55 111 222 333 44"
+    },
+    {
+      "type": "header",
+      "content": "Bottom Bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shipping",
+      "label": "Show shipping badge",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payments",
+      "label": "Show payment options",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "copyright_text",
+      "label": "Copyright text",
+      "default": "© Copyright 2026 MiniStore."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "insta_image",
+      "name": "Gallery Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer"
+    }
+  ]
+}
+{% endschema %}

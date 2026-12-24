@@ -6,6 +6,11 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="{{ canonical_url }}">
 
+    {% if settings.favicon != blank %}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+      <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180, height: 180 }}">
+    {% endif %}
+
     <title>
       {{ page_title }}
       {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
@@ -18,6 +23,23 @@
     {% endif %}
 
     {{ content_for_header }}
+
+    {% style %}
+      {% for scheme in settings.color_schemes %}
+        {% assign scheme_classes = scheme_classes | append: ', .color-' | append: scheme.id %}
+        {% if forloop.index == 1 %}
+          :root,
+        {% endif %}
+        .color-{{ scheme.id }} {
+          --color-background: {{ scheme.settings.background }};
+          --color-text: {{ scheme.settings.text }};
+          --color-button: {{ scheme.settings.button }};
+          --color-button-label: {{ scheme.settings.button_label }};
+          --color-accent: {{ scheme.settings.accent }};
+          --color-secondary-text: {{ scheme.settings.secondary_text }};
+        }
+      {% endfor %}
+    {% endstyle %}
 
     {{ 'base.css' | asset_url | stylesheet_tag }}
   </head>
@@ -33,5 +55,6 @@
       {{ content_for_layout }}
     </main>
 
+    {% section 'footer' %}
   </body>
 </html>

@@ -1,0 +1,130 @@
+<section
+  class="promo-banner"
+  id="PromoBanner-{{ section.id }}"
+  style="
+    background-color: {{ section.settings.background_color }};
+    --promo-text-color: {{ section.settings.text_color }};
+    --promo-accent-color: {{ section.settings.accent_color }};
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="container promo-banner__grid">
+    <div class="promo-banner__content">
+      {% if section.settings.subheading != blank %}
+        <p class="promo-banner__subheading">
+          <span class="promo-banner__line" aria-hidden="true"></span>
+          {{ section.settings.subheading }}
+        </p>
+      {% endif %}
+
+      {% if section.settings.heading != blank %}
+        <h2 class="promo-banner__heading">{{ section.settings.heading }}</h2>
+      {% endif %}
+
+      {% if section.settings.button_label != blank %}
+        <a
+          href="{{ section.settings.button_link | default: routes.all_products_collection_url }}"
+          class="promo-banner__btn"
+        >
+          {{ section.settings.button_label }}
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="promo-banner__media">
+      {% if section.settings.image != blank %}
+        {% assign promo_alt = section.settings.image.alt | default: section.settings.heading | escape %}
+        {{
+          section.settings.image
+          | image_url: width: 1000
+          | image_tag:
+            class: 'promo-banner__img',
+            loading: 'lazy',
+            alt: promo_alt
+        }}
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag: 'promo-banner__placeholder' }}
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Promo Banner",
+  "settings": [
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "10% OFF"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "NEW YEAR SALE"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "SHOP SALE"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#EDF1F3"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#272727"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Button hover color",
+      "default": "#72aec8"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "Promo Banner"
+    }
+  ]
+}
+{% endschema %}

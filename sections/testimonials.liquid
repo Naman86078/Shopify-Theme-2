@@ -1,0 +1,231 @@
+<section
+  class="testimonials"
+  id="Testimonials-{{ section.id }}"
+  style="
+    background-color: {{ section.settings.background_color }};
+    --t-quote-color: {{ section.settings.quote_mark_color }};
+    --t-text-color: {{ section.settings.text_color }};
+    --t-accent-color: {{ section.settings.accent_color }};
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="container testimonials__wrapper">
+    <div class="testimonials__quote-mark" aria-hidden="true">
+      <svg width="88" height="68" viewBox="0 0 88 68" fill="currentColor">
+        <path d="M0 0h36v36L16 68H0l16-32H0V0zm52 0h36v36L68 68H52l16-32H52V0z"/>
+      </svg>
+    </div>
+
+    <div class="testimonials__viewport">
+      <div class="testimonials__track" data-t-track>
+        {% for block in section.blocks %}
+          <div
+            class="testimonials__slide {% if forloop.first %}is-active{% endif %}"
+            {{ block.shopify_attributes }}
+          >
+            {% if block.settings.quote != blank %}
+              <blockquote class="testimonials__quote">
+                &ldquo;{{ block.settings.quote }}&rdquo;
+              </blockquote>
+            {% endif %}
+
+            <div class="testimonials__stars" aria-label="Rated {{ block.settings.rating }} out of 5 stars">
+              {% for i in (1..5) %}
+                <svg
+                  class="testimonials__star {% if i <= block.settings.rating %}is-filled{% endif %}"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+              {% endfor %}
+            </div>
+
+            {% if block.settings.author != blank %}
+              <p class="testimonials__author">{{ block.settings.author }}</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if section.blocks.size > 1 %}
+      <button
+        type="button"
+        class="testimonials__arrow testimonials__arrow--prev"
+        aria-label="Previous testimonial"
+        data-t-prev
+      >
+        {% render 'icon', icon_name: 'chevron-left', icon_size: 36, icon_stroke: 1.2 %}
+      </button>
+
+      <button
+        type="button"
+        class="testimonials__arrow testimonials__arrow--next"
+        aria-label="Next testimonial"
+        data-t-next
+      >
+        {% render 'icon', icon_name: 'chevron-right', icon_size: 36, icon_stroke: 1.2 %}
+      </button>
+    {% endif %}
+  </div>
+</section>
+
+{% if section.blocks.size > 1 %}
+  <script>
+    (function() {
+      function initTestimonials(root) {
+        if (!root) return;
+        const track = root.querySelector('[data-t-track]');
+        const slides = root.querySelectorAll('.testimonials__slide');
+        const prevBtn = root.querySelector('[data-t-prev]');
+        const nextBtn = root.querySelector('[data-t-next]');
+        if (!track || slides.length < 2) return;
+
+        let current = 0;
+        let startX = 0;
+        let isDragging = false;
+
+        function showSlide(index) {
+          slides[current].classList.remove('is-active');
+          current = (index + slides.length) % slides.length;
+          track.style.transform = 'translateX(-' + (current * 100) + '%)';
+          slides[current].classList.add('is-active');
+        }
+
+        if (prevBtn) prevBtn.addEventListener('click', () => showSlide(current - 1));
+        if (nextBtn) nextBtn.addEventListener('click', () => showSlide(current + 1));
+
+        track.addEventListener('touchstart', (e) => {
+          startX = e.touches[0].clientX;
+          isDragging = true;
+        }, { passive: true });
+
+        track.addEventListener('touchend', (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          const diff = e.changedTouches[0].clientX - startX;
+          if (Math.abs(diff) > 40) {
+            showSlide(diff < 0 ? current + 1 : current - 1);
+          }
+        }, { passive: true });
+      }
+
+      initTestimonials(document.getElementById('Testimonials-{{ section.id }}'));
+
+      document.addEventListener('shopify:section:load', (e) => {
+        if (e.detail.sectionId === '{{ section.id }}') {
+          initTestimonials(document.getElementById('Testimonials-{{ section.id }}'));
+        }
+      });
+    })();
+  </script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "quote_mark_color",
+      "label": "Quote mark color",
+      "default": "#e6ecee"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Quote text color",
+      "default": "#3a3a3a"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Star & arrow accent color",
+      "default": "#72aec8"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "default": "Tempus oncu enim pellen tesque este pretium in neque, elit morbi sagittis lorem habi mattis Pellen tesque pretium feugiat vel morbi suspen dise sagittis lorem habi tasse morbi."
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Star rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Author name",
+          "default": "EMMA CHAMBERLIN"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials",
+      "blocks": [
+        {
+          "type": "testimonial",
+          "settings": {
+            "quote": "Tempus oncu enim pellen tesque este pretium in neque, elit morbi sagittis lorem habi mattis Pellen tesque pretium feugiat vel morbi suspen dise sagittis lorem habi tasse morbi.",
+            "rating": 5,
+            "author": "EMMA CHAMBERLIN"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "quote": "A blog is a digital publication that can complement a website or exist independently. A blog may include articles, short posts, listicles, infographics, videos, and other digital content.",
+            "rating": 5,
+            "author": "JENNIE ROSE"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

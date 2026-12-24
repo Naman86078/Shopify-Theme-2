@@ -55,9 +55,7 @@
       aria-label="Previous slide"
       data-hero-prev
     >
-      <svg width="28" height="48" viewBox="0 0 28 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="22 4 6 24 22 44"></polyline>
-      </svg>
+      {% render 'icon', icon_name: 'chevron-left', icon_size: 36, icon_stroke: 1.2 %}
     </button>
 
     <button
@@ -66,9 +64,7 @@
       aria-label="Next slide"
       data-hero-next
     >
-      <svg width="28" height="48" viewBox="0 0 28 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="6 4 22 24 6 44"></polyline>
-      </svg>
+      {% render 'icon', icon_name: 'chevron-right', icon_size: 36, icon_stroke: 1.2 %}
     </button>
   {% endif %}
 </section>
@@ -76,21 +72,50 @@
 {% if section.blocks.size > 1 %}
   <script>
     (function() {
-      const root = document.getElementById('HeroBanner-{{ section.id }}');
-      if (!root) return;
-      const slides = root.querySelectorAll('.hero-banner__slide');
-      const prevBtn = root.querySelector('[data-hero-prev]');
-      const nextBtn = root.querySelector('[data-hero-next]');
-      let current = 0;
+      function initHeroBanner(root) {
+        if (!root) return;
+        const track = root.querySelector('.hero-banner__slides');
+        const slides = root.querySelectorAll('.hero-banner__slide');
+        const prevBtn = root.querySelector('[data-hero-prev]');
+        const nextBtn = root.querySelector('[data-hero-next]');
+        if (!track || slides.length < 2) return;
 
-      function showSlide(index) {
-        slides[current].classList.remove('is-active');
-        current = (index + slides.length) % slides.length;
-        slides[current].classList.add('is-active');
+        let current = 0;
+        let startX = 0;
+        let isDragging = false;
+
+        function showSlide(index) {
+          slides[current].classList.remove('is-active');
+          current = (index + slides.length) % slides.length;
+          track.style.transform = 'translateX(-' + (current * 100) + '%)';
+          slides[current].classList.add('is-active');
+        }
+
+        if (prevBtn) prevBtn.addEventListener('click', () => showSlide(current - 1));
+        if (nextBtn) nextBtn.addEventListener('click', () => showSlide(current + 1));
+
+        track.addEventListener('touchstart', (e) => {
+          startX = e.touches[0].clientX;
+          isDragging = true;
+        }, { passive: true });
+
+        track.addEventListener('touchend', (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          const diff = e.changedTouches[0].clientX - startX;
+          if (Math.abs(diff) > 40) {
+            showSlide(diff < 0 ? current + 1 : current - 1);
+          }
+        }, { passive: true });
       }
 
-      if (prevBtn) prevBtn.addEventListener('click', () => showSlide(current - 1));
-      if (nextBtn) nextBtn.addEventListener('click', () => showSlide(current + 1));
+      initHeroBanner(document.getElementById('HeroBanner-{{ section.id }}'));
+
+      document.addEventListener('shopify:section:load', (e) => {
+        if (e.detail.sectionId === '{{ section.id }}') {
+          initHeroBanner(document.getElementById('HeroBanner-{{ section.id }}'));
+        }
+      });
     })();
   </script>
 {% endif %}
