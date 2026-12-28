@@ -1,0 +1,130 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "page_banner": {
+      "type": "page-banner",
+      "settings": {
+        "heading": "ABOUT US",
+        "show_breadcrumb": true,
+        "breadcrumb_label": "About Us",
+        "background_color": "#edf1f3",
+        "text_color": "#272727",
+        "accent_color": "#72aec8",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "features": {
+      "type": "features",
+      "blocks": {
+        "feature_1": {
+          "type": "feature",
+          "settings": {
+            "icon": "shopping-cart",
+            "heading": "FREE DELIVERY",
+            "description": "Enjoy free delivery on your orders straight to your doorstep."
+          }
+        },
+        "feature_2": {
+          "type": "feature",
+          "settings": {
+            "icon": "award",
+            "heading": "QUALITY GUARANTEE",
+            "description": "Committed to delivering quality products you can trust, every time."
+          }
+        },
+        "feature_3": {
+          "type": "feature",
+          "settings": {
+            "icon": "tag",
+            "heading": "DAILY OFFERS",
+            "description": "Exclusive discounts on your favorite gadgets and accessories every day."
+          }
+        },
+        "feature_4": {
+          "type": "feature",
+          "settings": {
+            "icon": "shield-check",
+            "heading": "100% SECURE PAYMENT",
+            "description": "Safe and protected transactions with trusted payment options."
+          }
+        }
+      },
+      "block_order": [
+        "feature_1",
+        "feature_2",
+        "feature_3",
+        "feature_4"
+      ],
+      "settings": {
+        "background_color": "#ffffff",
+        "icon_color": "#72aec8",
+        "heading_color": "#272727",
+        "text_color": "#7a7a7a",
+        "padding_top": 64,
+        "padding_bottom": 56
+      }
+    },
+    "about_us": {
+      "type": "about-us",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "video": "shopify://files/videos/gemini_generated_video.mp4",
+        "image_position": "left",
+        "story_heading": "HOW WAS MINISTORE FOUND?",
+        "story_text": "<p>MiniStore started with a simple idea: modern gadgets and smart essentials should be easy to discover, reliable to use, and thoughtfully designed.</p><p>Every product in our catalog is carefully chosen for build quality, performance, and everyday value so you can shop with confidence.</p>",
+        "button_label": "SHOP OUR STORE",
+        "button_link": "",
+        "padding_top": 24,
+        "padding_bottom": 56
+      }
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "testimonial_1": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "The old rules may say we can’t protect our environment and promote economic growth at the same time, but in America, we’ve always used new technologies - we’ve used science; we’ve used research and development and discovery to make the old rules obsolete.",
+            "rating": 5,
+            "author": "Barack Obama"
+          }
+        },
+        "testimonial_2": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "A blog is a digital publication that can complement a website or exist independently. A blog may include articles, short posts, listicles, infographics, videos, and other digital content.",
+            "rating": 5,
+            "author": "JENNIE ROSE"
+          }
+        }
+      },
+      "block_order": [
+        "testimonial_1",
+        "testimonial_2"
+      ],
+      "settings": {
+        "background_color": "#ffffff",
+        "quote_mark_color": "#e6ecee",
+        "text_color": "#3a3a3a",
+        "accent_color": "#72aec8",
+        "padding_top": 56,
+        "padding_bottom": 72
+      }
+    }
+  },
+  "order": [
+    "page_banner",
+    "features",
+    "about_us",
+    "testimonials"
+  ]
+}

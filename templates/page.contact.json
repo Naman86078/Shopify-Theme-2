@@ -1,0 +1,94 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "page_banner": {
+      "type": "page-banner",
+      "settings": {
+        "heading": "CONTACT",
+        "show_breadcrumb": true,
+        "breadcrumb_middle_label": "",
+        "breadcrumb_middle_link": "",
+        "breadcrumb_label": "Contact",
+        "background_color": "#edf1f3",
+        "text_color": "#272727",
+        "accent_color": "#72aec8",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "contact_page": {
+      "type": "contact-page",
+      "blocks": {
+        "office": {
+          "type": "contact_info",
+          "settings": {
+            "title": "OFFICE",
+            "address": "Plot No. 29, Industrial Area Phase 1, Karnal, Haryana 132001",
+            "phone_1": "+91 86078 13892",
+            "phone_2": "+91 77194 13892",
+            "email": "nambansal603@gmail.com"
+          }
+        },
+        "management": {
+          "type": "contact_info",
+          "settings": {
+            "title": "MANAGEMENT",
+            "address": "Plot No. 30, Industrial Area Phase 1, Karnal, Haryana 132001",
+            "phone_1": "+91 86078 13892",
+            "phone_2": "+91 77194 13892",
+            "email": "nambansal603@gmail.com"
+          }
+        },
+        "store_haryana1": {
+          "type": "store",
+          "settings": {
+            "title": "Haryana",
+            "address": "Plot No. 31, Industrial Area Phase 5, Hisar, Haryana 132001",
+            "phone_1": "+91 86078 13892",
+            "phone_2": "+91 77194 13892",
+            "email": "nambansal603@gmail.com"
+          }
+        },
+        "store_haryana2": {
+          "type": "store",
+          "settings": {
+            "title": "Haryana",
+            "address": "Plot No. 32, Industrial Area Phase 1, Karnal, Haryana 132001",
+            "phone_1": "+91 86078 13892",
+            "phone_2": "+91 77194 13892",
+            "email": "nambansal603@gmail.com"
+          }
+        }
+      },
+      "block_order": [
+        "office",
+        "management",
+        "store_haryana1",
+        "store_haryana2"
+      ],
+      "settings": {
+        "color_scheme": "scheme-1",
+        "info_heading": "CONTACT INFO",
+        "info_text": "Tortor dignissim convallis aenean et tortor at risus viverra adipiscing.",
+        "form_heading": "ANY QUESTIONS?",
+        "form_text": "Use the form below to get in touch with us.",
+        "submit_label": "SUBMIT",
+        "show_stores": true,
+        "store_image": "shopify://shop_images/Rectangle_259.png",
+        "stores_heading": "OUR STORES",
+        "stores_text": "You can also directly buy products from our stores.",
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
+    }
+  },
+  "order": ["page_banner", "contact_page"]
+}

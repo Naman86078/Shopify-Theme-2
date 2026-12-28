@@ -1,0 +1,163 @@
+<section
+  class="about-us color-{{ section.settings.color_scheme }}"
+  id="AboutUs-{{ section.id }}"
+  style="
+    background-color: var(--color-background, #ffffff);
+    color: var(--color-text, #272727);
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="container">
+    <div class="about-us__grid {% if section.settings.image_position == 'right' %}about-us__grid--reverse{% endif %}">
+      <div class="about-us__media" data-about-media>
+        {% if section.settings.video != blank %}
+          {{
+            section.settings.video
+            | video_tag:
+              class: 'about-us__img',
+              image_size: '1000x',
+              playsinline: true,
+              preload: 'metadata'
+          }}
+
+          <button
+            type="button"
+            class="about-us__play"
+            aria-label="Play video"
+            data-about-play
+          >
+            <svg width="20" height="22" viewBox="0 0 20 22" fill="currentColor" aria-hidden="true">
+              <path d="M2 1.5L18.5 11L2 20.5V1.5Z"/>
+            </svg>
+          </button>
+        {% else %}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'about-us__placeholder' }}
+        {% endif %}
+      </div>
+
+      <div class="about-us__content">
+        {% if section.settings.story_heading != blank %}
+          <h2 class="about-us__heading">{{ section.settings.story_heading }}</h2>
+        {% endif %}
+        {% if section.settings.story_text != blank %}
+          <div class="about-us__text">{{ section.settings.story_text }}</div>
+        {% endif %}
+        {% if section.settings.button_label != blank %}
+          <a
+            href="{{ section.settings.button_link | default: routes.all_products_collection_url }}"
+            class="about-us__btn"
+          >
+            {{ section.settings.button_label }}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function() {
+    function initAboutVideo(root) {
+      if (!root) return;
+      const video = root.querySelector('video');
+      const playBtn = root.querySelector('[data-about-play]');
+      if (!video || !playBtn) return;
+
+      playBtn.addEventListener('click', function() {
+        video.setAttribute('controls', 'controls');
+        video.play();
+        playBtn.style.display = 'none';
+      });
+
+      video.addEventListener('ended', function() {
+        playBtn.style.display = 'flex';
+      });
+    }
+
+    initAboutVideo(document.getElementById('AboutUs-{{ section.id }}'));
+
+    document.addEventListener('shopify:section:load', function(e) {
+      if (e.detail.sectionId === '{{ section.id }}') {
+        initAboutVideo(document.getElementById('AboutUs-{{ section.id }}'));
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "About Us",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Video"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Video position",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "story_heading",
+      "label": "Heading",
+      "default": "HOW WAS MINISTORE FOUND?"
+    },
+    {
+      "type": "richtext",
+      "id": "story_text",
+      "label": "Text",
+      "default": "<p>MiniStore started with a simple idea: modern gadgets and smart essentials should be easy to discover, reliable to use, and thoughtfully designed.</p><p>Every product in our catalog is carefully chosen for build quality, performance, and everyday value so you can shop with confidence.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "SHOP OUR STORE"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Us"
+    }
+  ]
+}
+{% endschema %}

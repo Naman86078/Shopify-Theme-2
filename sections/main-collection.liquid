@@ -1,0 +1,323 @@
+<section
+  class="main-collection color-{{ section.settings.color_scheme }}"
+  id="MainCollection-{{ section.id }}"
+  style="
+    background-color: var(--color-background, #ffffff);
+    color: var(--color-text, #272727);
+    --pc-accent-color: var(--color-accent, #72aec8);
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="container">
+    <div class="main-collection__layout {% unless section.settings.show_sidebar %}main-collection__layout--full{% endunless %}">
+      <div class="main-collection__main">
+        {% paginate collection.products by section.settings.products_per_page %}
+          {% assign current_start = paginate.current_offset | plus: 1 %}
+          {% assign current_end = paginate.current_offset | plus: collection.products.size %}
+          {% if collection.products.size == 0 %}
+            {% assign current_start = 0 %}
+            {% assign current_end = 0 %}
+          {% endif %}
+
+          <div class="main-collection__toolbar">
+            <p class="main-collection__count">
+              Showing {{ current_start }}&ndash;{{ current_end }} of {{ collection.products_count }} results
+            </p>
+
+            {% if section.settings.show_sorting %}
+              {% assign sort_by = collection.sort_by | default: collection.default_sort_by %}
+              <div class="main-collection__sort">
+                <label for="SortBy-{{ section.id }}" class="visually-hidden">Sort by</label>
+                <select
+                  id="SortBy-{{ section.id }}"
+                  class="main-collection__sort-select"
+                  data-sort-select
+                >
+                  {% for option in collection.sort_options %}
+                    <option
+                      value="{{ option.value }}"
+                      {% if option.value == sort_by %}selected="selected"{% endif %}
+                    >
+                      {{ option.name }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+            {% endif %}
+          </div>
+
+          {% if collection.products.size > 0 %}
+            <div class="main-collection__grid">
+              {% for product in collection.products %}
+                <article class="product-card main-collection__card">
+                  <div class="product-card__media">
+                    <a href="{{ product.url }}" class="product-card__image-link">
+                      {% if product.featured_image != blank %}
+                        {% assign product_alt = product.featured_image.alt | default: product.title | escape %}
+                        {{
+                          product.featured_image
+                          | image_url: width: 700
+                          | image_tag:
+                            class: 'product-card__img',
+                            loading: 'lazy',
+                            alt: product_alt
+                        }}
+                      {% else %}
+                        {{ 'product-1' | placeholder_svg_tag: 'product-card__placeholder' }}
+                      {% endif %}
+                    </a>
+
+                    {% if product.available and product.selected_or_first_available_variant %}
+                      <form method="post" action="{{ routes.cart_add_url }}" class="product-card__form">
+                        <input
+                          type="hidden"
+                          name="id"
+                          value="{{ product.selected_or_first_available_variant.id }}"
+                        >
+                        <button type="submit" class="product-card__btn">
+                          <span>Add to Cart</span>
+                          {% render 'icon', icon_name: 'shopping-cart', icon_size: 14, icon_stroke: 2 %}
+                        </button>
+                      </form>
+                    {% else %}
+                      <a href="{{ product.url }}" class="product-card__btn product-card__btn--soldout">
+                        <span>Sold Out</span>
+                      </a>
+                    {% endif %}
+                  </div>
+
+                  <div class="product-card__info">
+                    <a href="{{ product.url }}" class="product-card__title">{{ product.title }}</a>
+                    <span class="product-card__price">{{ product.price | money_without_trailing_zeros }}</span>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="main-collection__empty">
+              <p>No products found in this collection.</p>
+              <a href="{{ routes.all_products_collection_url }}" class="about-us__btn">View All Products</a>
+            </div>
+          {% endif %}
+
+          {% if paginate.pages > 1 %}
+            <nav class="main-collection__pagination" aria-label="Pagination">
+              {% if paginate.previous %}
+                <a href="{{ paginate.previous.url }}" class="main-collection__page-btn" aria-label="Previous page">
+                  {% render 'icon', icon_name: 'chevron-left', icon_size: 20, icon_stroke: 1.5 %}
+                </a>
+              {% endif %}
+
+              {% for part in paginate.parts %}
+                {% if part.is_link %}
+                  <a href="{{ part.url }}" class="main-collection__page-num">{{ part.title }}</a>
+                {% elsif part.title == paginate.current_page %}
+                  <span class="main-collection__page-num is-active" aria-current="page">{{ part.title }}</span>
+                {% else %}
+                  <span class="main-collection__page-ellipsis">{{ part.title }}</span>
+                {% endif %}
+              {% endfor %}
+
+              {% if paginate.next %}
+                <a href="{{ paginate.next.url }}" class="main-collection__page-btn main-collection__page-btn--next" aria-label="Next page">
+                  {% render 'icon', icon_name: 'chevron-right', icon_size: 20, icon_stroke: 1.5 %}
+                </a>
+              {% endif %}
+            </nav>
+          {% endif %}
+        {% endpaginate %}
+      </div>
+
+      {% if section.settings.show_sidebar %}
+        <aside class="main-collection__sidebar" aria-label="Collection filters">
+          {% if section.settings.show_search %}
+            <form action="{{ routes.search_url }}" method="get" role="search" class="mc-sidebar__search">
+              <label for="CollectionSearch-{{ section.id }}" class="visually-hidden">Search products</label>
+              <input
+                id="CollectionSearch-{{ section.id }}"
+                type="search"
+                name="q"
+                class="mc-sidebar__search-input"
+                placeholder="Search"
+                value="{{ search.terms | escape }}"
+              >
+              <input type="hidden" name="type" value="product">
+              <button type="submit" class="mc-sidebar__search-btn" aria-label="Search">
+                {% render 'icon', icon_name: 'search', icon_size: 16, icon_stroke: 2 %}
+              </button>
+            </form>
+          {% endif %}
+
+          {% if section.settings.show_categories %}
+            <div class="mc-sidebar__group">
+              <h2 class="mc-sidebar__heading">Categories</h2>
+              <ul class="mc-sidebar__list">
+                <li>
+                  <a
+                    href="{{ routes.all_products_collection_url }}"
+                    class="{% if collection.handle == 'all' %}is-active{% endif %}"
+                  >
+                    All
+                  </a>
+                </li>
+                {% for col in collections %}
+                  {% unless col.handle == 'all' or col.products_count == 0 %}
+                    <li>
+                      <a
+                        href="{{ col.url }}"
+                        class="{% if collection.handle == col.handle %}is-active{% endif %}"
+                      >
+                        {{ col.title }}
+                      </a>
+                    </li>
+                  {% endunless %}
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          {% if section.settings.show_tags and collection.all_tags.size > 0 %}
+            <div class="mc-sidebar__group">
+              <h2 class="mc-sidebar__heading">Tags</h2>
+              <ul class="mc-sidebar__list">
+                {% for tag in collection.all_tags limit: 8 %}
+                  <li>
+                    {% if current_tags contains tag %}
+                      <a href="{{ collection.url }}" class="is-active">{{ tag }}</a>
+                    {% else %}
+                      <a href="{{ collection.url }}/{{ tag | handle }}">{{ tag }}</a>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          {% if section.settings.show_brands and collection.all_vendors.size > 0 %}
+            <div class="mc-sidebar__group">
+              <h2 class="mc-sidebar__heading">Brands</h2>
+              <ul class="mc-sidebar__list">
+                {% for vendor in collection.all_vendors limit: 8 %}
+                  <li>
+                    <a href="{{ vendor | url_for_vendor }}">{{ vendor }}</a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          {% if section.settings.show_price_filter %}
+            <div class="mc-sidebar__group">
+              <h2 class="mc-sidebar__heading">Filter by Price</h2>
+              <ul class="mc-sidebar__list">
+                <li><a href="{{ collection.url }}?filter.v.price.lte=500">Under {{ 50000 | money_without_trailing_zeros }}</a></li>
+                <li><a href="{{ collection.url }}?filter.v.price.gte=500&filter.v.price.lte=1000">{{ 50000 | money_without_trailing_zeros }} - {{ 100000 | money_without_trailing_zeros }}</a></li>
+                <li><a href="{{ collection.url }}?filter.v.price.gte=1000&filter.v.price.lte=1500">{{ 100000 | money_without_trailing_zeros }} - {{ 150000 | money_without_trailing_zeros }}</a></li>
+                <li><a href="{{ collection.url }}?filter.v.price.gte=1500">Over {{ 150000 | money_without_trailing_zeros }}</a></li>
+              </ul>
+            </div>
+          {% endif %}
+        </aside>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<script>
+  (function() {
+    const sortSelect = document.getElementById('SortBy-{{ section.id }}');
+    if (!sortSelect) return;
+    sortSelect.addEventListener('change', function() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('sort_by', this.value);
+      url.searchParams.delete('page');
+      window.location.href = url.toString();
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Main Collection",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "min": 6,
+      "max": 24,
+      "step": 3,
+      "default": 9
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sorting",
+      "label": "Show sort dropdown",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sidebar",
+      "label": "Show sidebar",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search box",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_categories",
+      "label": "Show categories",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show tags",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_brands",
+      "label": "Show brands",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price_filter",
+      "label": "Show price filter",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ]
+}
+{% endschema %}

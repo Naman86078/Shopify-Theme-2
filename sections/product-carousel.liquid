@@ -1,3 +1,12 @@
+{% assign selected_collection = section.settings.collection %}
+{% assign current_product_id = '' %}
+{% if request.page_type == 'product' and product != blank %}
+  {% assign current_product_id = product.id %}
+  {% if selected_collection == blank and product.collections.size > 0 %}
+    {% assign selected_collection = product.collections.first %}
+  {% endif %}
+{% endif %}
+
 <section
   class="product-carousel"
   id="ProductCarousel-{{ section.id }}"
@@ -16,7 +25,7 @@
 
       {% if section.settings.link_label != blank %}
         <a
-          href="{{ section.settings.link_url | default: section.settings.collection.url | default: routes.all_products_collection_url }}"
+          href="{{ section.settings.link_url | default: selected_collection.url | default: routes.all_products_collection_url }}"
           class="product-carousel__link"
         >
           {{ section.settings.link_label }}
@@ -26,16 +35,23 @@
 
     <div class="product-carousel__viewport">
       <div class="product-carousel__track" data-pc-track>
-        {% assign selected_collection = section.settings.collection %}
         {% if selected_collection != blank and selected_collection.products_count > 0 %}
-          {% for product in selected_collection.products limit: section.settings.products_to_show %}
+          {% assign shown_count = 0 %}
+          {% for card_product in selected_collection.products %}
+            {% if current_product_id != '' and card_product.id == current_product_id %}
+              {% continue %}
+            {% endif %}
+            {% if shown_count >= section.settings.products_to_show %}
+              {% break %}
+            {% endif %}
+            {% assign shown_count = shown_count | plus: 1 %}
             <article class="product-card">
               <div class="product-card__media">
-                <a href="{{ product.url }}" class="product-card__image-link">
-                  {% if product.featured_image != blank %}
-                    {% assign product_alt = product.featured_image.alt | default: product.title | escape %}
+                <a href="{{ card_product.url }}" class="product-card__image-link">
+                  {% if card_product.featured_image != blank %}
+                    {% assign product_alt = card_product.featured_image.alt | default: card_product.title | escape %}
                     {{
-                      product.featured_image
+                      card_product.featured_image
                       | image_url: width: 700
                       | image_tag:
                         class: 'product-card__img',
@@ -47,12 +63,12 @@
                   {% endif %}
                 </a>
 
-                {% if product.available and product.selected_or_first_available_variant %}
+                {% if card_product.available and card_product.selected_or_first_available_variant %}
                   <form method="post" action="{{ routes.cart_add_url }}" class="product-card__form">
                     <input
                       type="hidden"
                       name="id"
-                      value="{{ product.selected_or_first_available_variant.id }}"
+                      value="{{ card_product.selected_or_first_available_variant.id }}"
                     >
                     <button type="submit" class="product-card__btn">
                       <span>Add to Cart</span>
@@ -60,15 +76,15 @@
                     </button>
                   </form>
                 {% else %}
-                  <a href="{{ product.url }}" class="product-card__btn product-card__btn--soldout">
+                  <a href="{{ card_product.url }}" class="product-card__btn product-card__btn--soldout">
                     <span>Sold Out</span>
                   </a>
                 {% endif %}
               </div>
 
               <div class="product-card__info">
-                <a href="{{ product.url }}" class="product-card__title">{{ product.title }}</a>
-                <span class="product-card__price">{{ product.price | money_without_trailing_zeros }}</span>
+                <a href="{{ card_product.url }}" class="product-card__title">{{ card_product.title }}</a>
+                <span class="product-card__price">{{ card_product.price | money_without_trailing_zeros }}</span>
               </div>
             </article>
           {% endfor %}

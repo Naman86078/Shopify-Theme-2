@@ -1,0 +1,576 @@
+{% assign current_variant = product.selected_or_first_available_variant %}
+
+<section
+  class="main-product color-{{ section.settings.color_scheme }}"
+  id="MainProduct-{{ section.id }}"
+  style="
+    background-color: var(--color-background, #ffffff);
+    color: var(--color-text, #272727);
+    --mp-accent: var(--color-accent, #72aec8);
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="container">
+    <div class="main-product__grid">
+      <div class="main-product__media">
+        <div class="main-product__image-wrap">
+          {% if current_variant.featured_image != blank %}
+            {% assign main_img = current_variant.featured_image %}
+          {% else %}
+            {% assign main_img = product.featured_image %}
+          {% endif %}
+
+          {% if main_img != blank %}
+            {% assign main_alt = main_img.alt | default: product.title | escape %}
+            {% assign main_img_id = 'ProductMainImage-' | append: section.id %}
+            {{
+              main_img
+              | image_url: width: 1000
+              | image_tag:
+                class: 'main-product__img',
+                id: main_img_id,
+                loading: 'eager',
+                alt: main_alt
+            }}
+          {% else %}
+            {{ 'product-1' | placeholder_svg_tag: 'main-product__placeholder' }}
+          {% endif %}
+        </div>
+
+        {% if product.images.size > 1 %}
+          <div class="main-product__thumbs">
+            {% for image in product.images %}
+              {% assign thumb_alt = image.alt | default: product.title | escape %}
+              <button
+                type="button"
+                class="main-product__thumb {% if image == main_img %}is-active{% endif %}"
+                data-thumb-src="{{ image | image_url: width: 1000 }}"
+                data-thumb-alt="{{ thumb_alt }}"
+                aria-label="View image {{ forloop.index }}"
+              >
+                {{
+                  image
+                  | image_url: width: 200
+                  | image_tag:
+                    class: 'main-product__thumb-img',
+                    loading: 'lazy',
+                    alt: thumb_alt
+                }}
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="main-product__info">
+        <h1 class="main-product__title">{{ product.title }}</h1>
+
+        {% if section.settings.show_rating %}
+          <div class="main-product__rating">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            <span>{{ section.settings.rating_value }}</span>
+          </div>
+        {% endif %}
+
+        <div class="main-product__price-wrap">
+          <span class="main-product__price" data-product-price>
+            {{ current_variant.price | money }}
+          </span>
+          <span
+            class="main-product__compare-price"
+            data-product-compare-price
+            {% unless current_variant.compare_at_price > current_variant.price %}style="display:none;"{% endunless %}
+          >
+            {{ current_variant.compare_at_price | money }}
+          </span>
+        </div>
+
+        {% if section.settings.show_short_description and product.description != blank %}
+          <p class="main-product__short-desc">
+            {{ product.description | strip_html | truncatewords: 28 }}
+          </p>
+        {% endif %}
+
+        {% assign product_form_id = 'ProductForm-' | append: section.id %}
+        {% form 'product', product, class: 'main-product__form', id: product_form_id %}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+
+          {% unless product.has_only_default_variant %}
+            <div class="main-product__options">
+              {% for option in product.options_with_values %}
+                <div class="main-product__option" data-option-index="{{ forloop.index0 }}">
+                  <p class="main-product__option-label">{{ option.name }}</p>
+                  <div class="main-product__option-values">
+                    {% for value in option.values %}
+                      <button
+                        type="button"
+                        class="main-product__option-btn {% if option.selected_value == value %}is-active{% endif %}"
+                        data-option-value="{{ value | escape }}"
+                      >
+                        {{ value }}
+                      </button>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endunless %}
+
+          {% if section.settings.show_stock %}
+            <p class="main-product__stock" data-product-stock>
+              {% if current_variant.available %}
+                {% if current_variant.inventory_management and current_variant.inventory_quantity > 0 %}
+                  {{ current_variant.inventory_quantity }} in stock
+                {% else %}
+                  In stock
+                {% endif %}
+              {% else %}
+                Out of stock
+              {% endif %}
+            </p>
+          {% endif %}
+
+          <div class="main-product__qty-row">
+            <div class="main-product__qty">
+              <button type="button" class="main-product__qty-btn" data-qty-minus aria-label="Decrease quantity">&minus;</button>
+              <input
+                type="number"
+                name="quantity"
+                value="1"
+                min="1"
+                class="main-product__qty-input"
+                aria-label="Quantity"
+                data-qty-input
+              >
+              <button type="button" class="main-product__qty-btn" data-qty-plus aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+
+          <div class="main-product__buttons">
+            {% if section.settings.show_buy_now %}
+              <button
+                type="submit"
+                name="checkout"
+                class="main-product__btn main-product__btn--buy"
+                data-buy-btn
+                {% unless current_variant.available %}disabled{% endunless %}
+              >
+                Buy Now
+              </button>
+            {% endif %}
+
+            <button
+              type="submit"
+              name="add"
+              class="main-product__btn main-product__btn--cart"
+              data-add-btn
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              {% if current_variant.available %}Add to Cart{% else %}Sold Out{% endif %}
+            </button>
+          </div>
+        {% endform %}
+
+        <div class="main-product__meta">
+          {% if section.settings.show_sku %}
+            <p data-product-sku {% if current_variant.sku == blank %}style="display:none;"{% endif %}>
+              <strong>SKU:</strong> <span>{{ current_variant.sku }}</span>
+            </p>
+          {% endif %}
+
+          {% if section.settings.show_category and product.collections.size > 0 %}
+            <p>
+              <strong>Category:</strong>
+              {% for col in product.collections limit: 3 %}
+                <a href="{{ col.url }}">{{ col.title }}</a>{% unless forloop.last %}, {% endunless %}
+              {% endfor %}
+            </p>
+          {% endif %}
+
+          {% if section.settings.show_tags and product.tags.size > 0 %}
+            <p>
+              <strong>Tags:</strong> {{ product.tags | join: ', ' }}
+            </p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if section.settings.show_tabs %}
+      {% assign review_blocks = section.blocks | where: 'type', 'review' %}
+      <div class="main-product__tabs">
+        <div class="main-product__tab-nav" role="tablist">
+          <button
+            type="button"
+            class="main-product__tab-btn is-active"
+            role="tab"
+            aria-selected="true"
+            data-tab-target="description"
+          >
+            Description
+          </button>
+          <button
+            type="button"
+            class="main-product__tab-btn"
+            role="tab"
+            aria-selected="false"
+            data-tab-target="additional"
+          >
+            Additional Information
+          </button>
+          <button
+            type="button"
+            class="main-product__tab-btn"
+            role="tab"
+            aria-selected="false"
+            data-tab-target="reviews"
+          >
+            Reviews ({{ review_blocks.size }})
+          </button>
+        </div>
+
+        <div class="main-product__tab-panels">
+          <div class="main-product__tab-panel is-active" data-tab-panel="description">
+            <h3 class="main-product__tab-heading">Product Description</h3>
+            <div class="main-product__richtext">
+              {% if product.description != blank %}
+                {{ product.description }}
+              {% else %}
+                <p>No description available for this product yet.</p>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="main-product__tab-panel" data-tab-panel="additional">
+            <h3 class="main-product__tab-heading">Additional Information</h3>
+            <div class="main-product__richtext">
+              {% if section.settings.additional_info != blank %}
+                {{ section.settings.additional_info }}
+              {% endif %}
+              <ul class="main-product__specs">
+                {% if product.vendor != blank %}<li><strong>Brand:</strong> {{ product.vendor }}</li>{% endif %}
+                {% if product.type != blank %}<li><strong>Type:</strong> {{ product.type }}</li>{% endif %}
+                {% if current_variant.weight > 0 %}<li><strong>Weight:</strong> {{ current_variant.weight | weight_with_unit }}</li>{% endif %}
+                {% if current_variant.sku != blank %}<li><strong>SKU:</strong> {{ current_variant.sku }}</li>{% endif %}
+              </ul>
+            </div>
+          </div>
+
+          <div class="main-product__tab-panel" data-tab-panel="reviews">
+            <h3 class="main-product__tab-heading">Customer Reviews</h3>
+            {% if review_blocks.size > 0 %}
+              <div class="main-product__reviews">
+                {% for block in review_blocks %}
+                  <article class="main-product__review" {{ block.shopify_attributes }}>
+                    <div class="main-product__review-stars" aria-label="{{ block.settings.rating }} out of 5 stars">
+                      {% for i in (1..5) %}
+                        <svg
+                          class="testimonials__star {% if i <= block.settings.rating %}is-filled{% endif %}"
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                      {% endfor %}
+                    </div>
+                    {% if block.settings.author != blank %}
+                      <p class="main-product__review-author">{{ block.settings.author }}</p>
+                    {% endif %}
+                    {% if block.settings.body != blank %}
+                      <p class="main-product__review-body">{{ block.settings.body }}</p>
+                    {% endif %}
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="main-product__richtext">No reviews yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<script type="application/json" id="ProductVariants-{{ section.id }}">
+  {{ product.variants | json }}
+</script>
+
+<script>
+  (function() {
+    function initMainProduct(root) {
+      if (!root) return;
+      const variantsEl = document.getElementById('ProductVariants-{{ section.id }}');
+      const variants = variantsEl ? JSON.parse(variantsEl.textContent) : [];
+      const moneyFormat = {{ shop.money_format | json }};
+
+      function formatMoney(cents) {
+        const value = (cents / 100).toFixed(2);
+        return moneyFormat
+          .replace(/\{\{\s*amount_no_decimals\s*\}\}/g, Math.round(cents / 100))
+          .replace(/\{\{\s*amount_with_comma_separator\s*\}\}/g, value.replace('.', ','))
+          .replace(/\{\{\s*amount\s*\}\}/g, value);
+      }
+
+      const mainImg = document.getElementById('ProductMainImage-{{ section.id }}');
+      const thumbs = root.querySelectorAll('[data-thumb-src]');
+      thumbs.forEach(function(thumb) {
+        thumb.addEventListener('click', function() {
+          thumbs.forEach(function(t) { t.classList.remove('is-active'); });
+          this.classList.add('is-active');
+          if (mainImg) {
+            mainImg.src = this.dataset.thumbSrc;
+            mainImg.removeAttribute('srcset');
+            if (this.dataset.thumbAlt) mainImg.alt = this.dataset.thumbAlt;
+          }
+        });
+      });
+
+      const qtyInput = root.querySelector('[data-qty-input]');
+      const qtyMinus = root.querySelector('[data-qty-minus]');
+      const qtyPlus = root.querySelector('[data-qty-plus]');
+      if (qtyInput && qtyMinus && qtyPlus) {
+        qtyMinus.addEventListener('click', function() {
+          const val = Math.max(1, (parseInt(qtyInput.value, 10) || 1) - 1);
+          qtyInput.value = val;
+        });
+        qtyPlus.addEventListener('click', function() {
+          const val = (parseInt(qtyInput.value, 10) || 1) + 1;
+          qtyInput.value = val;
+        });
+      }
+
+      const optionGroups = root.querySelectorAll('.main-product__option');
+      const variantIdInput = root.querySelector('[data-variant-id]');
+      const priceEl = root.querySelector('[data-product-price]');
+      const compareEl = root.querySelector('[data-product-compare-price]');
+      const stockEl = root.querySelector('[data-product-stock]');
+      const skuWrap = root.querySelector('[data-product-sku]');
+      const addBtn = root.querySelector('[data-add-btn]');
+      const buyBtn = root.querySelector('[data-buy-btn]');
+
+      function getSelectedOptions() {
+        return Array.from(optionGroups).map(function(group) {
+          const active = group.querySelector('.main-product__option-btn.is-active');
+          return active ? active.dataset.optionValue : null;
+        });
+      }
+
+      function updateVariant() {
+        const selected = getSelectedOptions();
+        const match = variants.find(function(v) {
+          return v.options.every(function(opt, idx) {
+            return opt === selected[idx];
+          });
+        });
+        if (!match) return;
+
+        if (variantIdInput) variantIdInput.value = match.id;
+        if (priceEl) priceEl.textContent = formatMoney(match.price);
+
+        if (compareEl) {
+          if (match.compare_at_price && match.compare_at_price > match.price) {
+            compareEl.textContent = formatMoney(match.compare_at_price);
+            compareEl.style.display = 'inline';
+          } else {
+            compareEl.style.display = 'none';
+          }
+        }
+
+        if (stockEl) {
+          if (match.available) {
+            stockEl.textContent = (match.inventory_management && match.inventory_quantity > 0)
+              ? match.inventory_quantity + ' in stock'
+              : 'In stock';
+          } else {
+            stockEl.textContent = 'Out of stock';
+          }
+        }
+
+        if (skuWrap) {
+          if (match.sku) {
+            skuWrap.style.display = 'block';
+            const span = skuWrap.querySelector('span');
+            if (span) span.textContent = match.sku;
+          } else {
+            skuWrap.style.display = 'none';
+          }
+        }
+
+        if (addBtn) {
+          addBtn.disabled = !match.available;
+          addBtn.textContent = match.available ? 'Add to Cart' : 'Sold Out';
+        }
+        if (buyBtn) buyBtn.disabled = !match.available;
+
+        if (mainImg && match.featured_image && match.featured_image.src) {
+          mainImg.src = match.featured_image.src;
+          mainImg.removeAttribute('srcset');
+        }
+      }
+
+      optionGroups.forEach(function(group) {
+        const btns = group.querySelectorAll('.main-product__option-btn');
+        btns.forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            btns.forEach(function(b) { b.classList.remove('is-active'); });
+            this.classList.add('is-active');
+            updateVariant();
+          });
+        });
+      });
+
+      const tabBtns = root.querySelectorAll('[data-tab-target]');
+      const tabPanels = root.querySelectorAll('[data-tab-panel]');
+      tabBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          const target = this.dataset.tabTarget;
+          tabBtns.forEach(function(b) {
+            const active = b.dataset.tabTarget === target;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', active);
+          });
+          tabPanels.forEach(function(panel) {
+            panel.classList.toggle('is-active', panel.dataset.tabPanel === target);
+          });
+        });
+      });
+    }
+
+    initMainProduct(document.getElementById('MainProduct-{{ section.id }}'));
+
+    document.addEventListener('shopify:section:load', function(e) {
+      if (e.detail.sectionId === '{{ section.id }}') {
+        initMainProduct(document.getElementById('MainProduct-{{ section.id }}'));
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Main Product",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show rating",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "rating_value",
+      "label": "Rating value",
+      "default": "5.0"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_short_description",
+      "label": "Show short description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_stock",
+      "label": "Show stock status",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_buy_now",
+      "label": "Show Buy Now button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sku",
+      "label": "Show SKU",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_category",
+      "label": "Show category",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show tags",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tabs",
+      "label": "Show info tabs",
+      "default": true
+    },
+    {
+      "type": "richtext",
+      "id": "additional_info",
+      "label": "Additional information text"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Customer name",
+          "default": "Emma Chamberlin"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Star rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "body",
+          "label": "Review text",
+          "default": "Great quality product and very fast delivery. Highly recommended!"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

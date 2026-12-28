@@ -1,0 +1,48 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "page_banner": {
+      "type": "page-banner",
+      "settings": {
+        "heading": "SHOP",
+        "show_breadcrumb": true,
+        "breadcrumb_middle_label": "Pages",
+        "breadcrumb_middle_link": "",
+        "breadcrumb_label": "Shop",
+        "background_color": "#edf1f3",
+        "text_color": "#272727",
+        "accent_color": "#72aec8",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "main_collection": {
+      "type": "main-collection",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "products_per_page": 9,
+        "show_sorting": true,
+        "show_sidebar": true,
+        "show_search": true,
+        "show_categories": true,
+        "show_tags": true,
+        "show_brands": true,
+        "show_price_filter": true,
+        "padding_top": 56,
+        "padding_bottom": 64
+      }
+    }
+  },
+  "order": [
+    "page_banner",
+    "main_collection"
+  ]
+}

@@ -1,0 +1,376 @@
+<section
+  class="contact-page color-{{ section.settings.color_scheme }}"
+  id="ContactPage-{{ section.id }}"
+  style="
+    background-color: var(--color-background, #ffffff);
+    color: var(--color-text, #272727);
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="container">
+    <div class="contact-page__top">
+      <div class="contact-page__info">
+        {% if section.settings.info_heading != blank %}
+          <h2 class="contact-page__heading">{{ section.settings.info_heading }}</h2>
+        {% endif %}
+        {% if section.settings.info_text != blank %}
+          <p class="contact-page__subtext">{{ section.settings.info_text }}</p>
+        {% endif %}
+
+        <div class="contact-page__details-grid">
+          {% for block in section.blocks %}
+            {% if block.type == 'contact_info' %}
+              <div class="contact-page__detail" {{ block.shopify_attributes }}>
+                {% if block.settings.title != blank %}
+                  <h3 class="contact-page__detail-title">{{ block.settings.title }}</h3>
+                {% endif %}
+                {% if block.settings.address != blank %}
+                  <p>{{ block.settings.address }}</p>
+                {% endif %}
+                {% if block.settings.phone_1 != blank %}
+                  <p><a href="tel:{{ block.settings.phone_1 | remove: ' ' }}">{{ block.settings.phone_1 }}</a></p>
+                {% endif %}
+                {% if block.settings.phone_2 != blank %}
+                  <p><a href="tel:{{ block.settings.phone_2 | remove: ' ' }}">{{ block.settings.phone_2 }}</a></p>
+                {% endif %}
+                {% if block.settings.email != blank %}
+                  <p><a href="mailto:{{ block.settings.email }}">{{ block.settings.email }}</a></p>
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="contact-page__form-wrap">
+        {% if section.settings.form_heading != blank %}
+          <h2 class="contact-page__heading">{{ section.settings.form_heading }}</h2>
+        {% endif %}
+        {% if section.settings.form_text != blank %}
+          <p class="contact-page__subtext">{{ section.settings.form_text }}</p>
+        {% endif %}
+
+        {% form 'contact', class: 'contact-page__form' %}
+          {% if form.posted_successfully? %}
+            <p class="contact-page__msg contact-page__msg--success" role="status">
+              Thanks for contacting us. We'll get back to you as soon as possible.
+            </p>
+          {% elsif form.errors %}
+            <div class="contact-page__msg contact-page__msg--error" role="alert">
+              {{ form.errors | default_errors }}
+            </div>
+          {% endif %}
+
+          <div class="contact-page__row">
+            <div class="contact-page__field">
+              <label for="ContactName-{{ section.id }}" class="visually-hidden">Your full name</label>
+              <input
+                id="ContactName-{{ section.id }}"
+                type="text"
+                name="contact[name]"
+                class="contact-page__input"
+                placeholder="Your full name *"
+                required
+                value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+              >
+            </div>
+            <div class="contact-page__field">
+              <label for="ContactEmail-{{ section.id }}" class="visually-hidden">Your email</label>
+              <input
+                id="ContactEmail-{{ section.id }}"
+                type="email"
+                name="contact[email]"
+                class="contact-page__input"
+                placeholder="Write your email here *"
+                required
+                autocomplete="email"
+                value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+              >
+            </div>
+          </div>
+
+          <div class="contact-page__field">
+            <label for="ContactPhone-{{ section.id }}" class="visually-hidden">Phone number</label>
+            <input
+              id="ContactPhone-{{ section.id }}"
+              type="tel"
+              name="contact[phone]"
+              class="contact-page__input"
+              placeholder="Phone number"
+              value="{% if form.phone %}{{ form.phone }}{% elsif customer %}{{ customer.phone }}{% endif %}"
+            >
+          </div>
+
+          <div class="contact-page__field">
+            <label for="ContactSubject-{{ section.id }}" class="visually-hidden">Subject</label>
+            <input
+              id="ContactSubject-{{ section.id }}"
+              type="text"
+              name="contact[subject]"
+              class="contact-page__input"
+              placeholder="Write your subject here"
+            >
+          </div>
+
+          <div class="contact-page__field">
+            <label for="ContactBody-{{ section.id }}" class="visually-hidden">Message</label>
+            <textarea
+              id="ContactBody-{{ section.id }}"
+              name="contact[body]"
+              rows="1"
+              class="contact-page__textarea"
+              placeholder="Write your message here *"
+              required
+            >{% if form.body %}{{ form.body }}{% endif %}</textarea>
+          </div>
+
+          <button type="submit" class="contact-page__btn">
+            {{ section.settings.submit_label | default: 'SUBMIT' }}
+          </button>
+        {% endform %}
+      </div>
+    </div>
+
+    {% if section.settings.show_stores %}
+      <div class="contact-page__stores">
+        <div class="contact-page__stores-media">
+          {% if section.settings.store_image != blank %}
+            {% assign store_alt = section.settings.store_image.alt | default: section.settings.stores_heading | escape %}
+            {{
+              section.settings.store_image
+              | image_url: width: 900
+              | image_tag:
+                class: 'contact-page__stores-img',
+                loading: 'lazy',
+                alt: store_alt
+            }}
+          {% else %}
+            {{ 'lifestyle-1' | placeholder_svg_tag: 'contact-page__stores-placeholder' }}
+          {% endif %}
+        </div>
+
+        <div class="contact-page__stores-content">
+          {% if section.settings.stores_heading != blank %}
+            <h2 class="contact-page__heading">{{ section.settings.stores_heading }}</h2>
+          {% endif %}
+          {% if section.settings.stores_text != blank %}
+            <p class="contact-page__subtext">{{ section.settings.stores_text }}</p>
+          {% endif %}
+
+          <div class="contact-page__details-grid">
+            {% for block in section.blocks %}
+              {% if block.type == 'store' %}
+                <div class="contact-page__detail" {{ block.shopify_attributes }}>
+                  {% if block.settings.title != blank %}
+                    <h3 class="contact-page__detail-title">{{ block.settings.title }}</h3>
+                  {% endif %}
+                  {% if block.settings.address != blank %}
+                    <p>{{ block.settings.address }}</p>
+                  {% endif %}
+                  {% if block.settings.phone_1 != blank %}
+                    <p><a href="tel:{{ block.settings.phone_1 | remove: ' ' }}">{{ block.settings.phone_1 }}</a></p>
+                  {% endif %}
+                  {% if block.settings.phone_2 != blank %}
+                    <p><a href="tel:{{ block.settings.phone_2 | remove: ' ' }}">{{ block.settings.phone_2 }}</a></p>
+                  {% endif %}
+                  {% if block.settings.email != blank %}
+                    <p><a href="mailto:{{ block.settings.email }}">{{ block.settings.email }}</a></p>
+                  {% endif %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Contact Page",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Contact Info"
+    },
+    {
+      "type": "text",
+      "id": "info_heading",
+      "label": "Heading",
+      "default": "CONTACT INFO"
+    },
+    {
+      "type": "textarea",
+      "id": "info_text",
+      "label": "Subtext",
+      "default": "Tortor dignissim convallis aenean et tortor at risus viverra adipiscing."
+    },
+    {
+      "type": "header",
+      "content": "Contact Form"
+    },
+    {
+      "type": "text",
+      "id": "form_heading",
+      "label": "Heading",
+      "default": "ANY QUESTIONS?"
+    },
+    {
+      "type": "textarea",
+      "id": "form_text",
+      "label": "Subtext",
+      "default": "Use the form below to get in touch with us."
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "Button label",
+      "default": "SUBMIT"
+    },
+    {
+      "type": "header",
+      "content": "Our Stores"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_stores",
+      "label": "Show Our Stores section",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "store_image",
+      "label": "Store image"
+    },
+    {
+      "type": "text",
+      "id": "stores_heading",
+      "label": "Heading",
+      "default": "OUR STORES"
+    },
+    {
+      "type": "textarea",
+      "id": "stores_text",
+      "label": "Subtext",
+      "default": "You can also directly buy products from our stores."
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "contact_info",
+      "name": "Contact Info Column",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "OFFICE"
+        },
+        {
+          "type": "text",
+          "id": "address",
+          "label": "Address",
+          "default": "730 Glenstone Ave 65802, Springfield, US"
+        },
+        {
+          "type": "text",
+          "id": "phone_1",
+          "label": "Phone 1",
+          "default": "+123 222 333 44"
+        },
+        {
+          "type": "text",
+          "id": "phone_2",
+          "label": "Phone 2",
+          "default": "+123 666 777 88"
+        },
+        {
+          "type": "text",
+          "id": "email",
+          "label": "Email",
+          "default": "ministore@yourinfo.com"
+        }
+      ]
+    },
+    {
+      "type": "store",
+      "name": "Store Location",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Country / Store Title",
+          "default": "USA"
+        },
+        {
+          "type": "text",
+          "id": "address",
+          "label": "Address",
+          "default": "730 Glenstone Ave 65802, Springfield, US"
+        },
+        {
+          "type": "text",
+          "id": "phone_1",
+          "label": "Phone 1",
+          "default": "+123 222 333 44"
+        },
+        {
+          "type": "text",
+          "id": "phone_2",
+          "label": "Phone 2",
+          "default": "+123 666 777 88"
+        },
+        {
+          "type": "text",
+          "id": "email",
+          "label": "Email",
+          "default": "ministore@yourinfo.com"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact Page",
+      "blocks": [
+        { "type": "contact_info", "settings": { "title": "OFFICE" } },
+        { "type": "contact_info", "settings": { "title": "MANAGEMENT" } },
+        { "type": "store", "settings": { "title": "USA" } },
+        { "type": "store", "settings": { "title": "FRANCE", "address": "13 Rue Montmartre 75001, Paris, France" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
