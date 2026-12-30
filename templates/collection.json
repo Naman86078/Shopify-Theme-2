@@ -14,7 +14,7 @@
       "settings": {
         "heading": "SHOP",
         "show_breadcrumb": true,
-        "breadcrumb_middle_label": "Pages",
+        "breadcrumb_middle_label": "",
         "breadcrumb_middle_link": "",
         "breadcrumb_label": "Shop",
         "background_color": "#edf1f3",

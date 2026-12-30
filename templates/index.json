@@ -31,7 +31,10 @@
           }
         }
       },
-      "block_order": ["slide_1", "slide_2"],
+      "block_order": [
+        "slide_1",
+        "slide_2"
+      ],
       "settings": {
         "background_color": "#edf1f3",
         "text_color": "#272727"
@@ -170,7 +173,10 @@
           }
         }
       },
-      "block_order": ["testimonial_CHTDPH", "testimonial_8RRd48"],
+      "block_order": [
+        "testimonial_CHTDPH",
+        "testimonial_8RRd48"
+      ],
       "name": "Testimonials",
       "settings": {
         "background_color": "#ffffff",

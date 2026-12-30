@@ -1,0 +1,226 @@
+<section
+  class="main-cart color-{{ section.settings.color_scheme }}"
+  id="MainCart-{{ section.id }}"
+  style="
+    background-color: var(--color-background, #ffffff);
+    color: var(--color-text, #272727);
+    --cart-accent: var(--color-accent, #72aec8);
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="container">
+    {% if cart.item_count > 0 %}
+      {% form 'cart', cart, class: 'main-cart__form', novalidate: 'novalidate' %}
+        <div class="main-cart__table">
+          <div class="main-cart__head">
+            <span class="main-cart__col-product">Product</span>
+            <span class="main-cart__col-qty">Quantity</span>
+            <span class="main-cart__col-subtotal">Subtotal</span>
+            <span class="main-cart__col-remove" aria-hidden="true"></span>
+          </div>
+
+          <div class="main-cart__body">
+            {% for item in cart.items %}
+              <div class="main-cart__row" data-cart-row>
+                <div class="main-cart__col-product main-cart__product">
+                  <a href="{{ item.url }}" class="main-cart__media">
+                    {% if item.image != blank %}
+                      {% assign item_alt = item.image.alt | default: item.product.title | escape %}
+                      {{
+                        item.image
+                        | image_url: width: 240
+                        | image_tag:
+                          class: 'main-cart__img',
+                          loading: 'lazy',
+                          alt: item_alt
+                      }}
+                    {% else %}
+                      {{ 'product-1' | placeholder_svg_tag: 'main-cart__placeholder' }}
+                    {% endif %}
+                  </a>
+                  <div class="main-cart__product-info">
+                    <a href="{{ item.url }}" class="main-cart__title">{{ item.product.title }}</a>
+                    {% unless item.product.has_only_default_variant %}
+                      <p class="main-cart__variant">{{ item.variant.title }}</p>
+                    {% endunless %}
+                    <p class="main-cart__unit-price">{{ item.original_price | money }}</p>
+                  </div>
+                </div>
+
+                <div class="main-cart__col-qty">
+                  <div class="main-cart__qty">
+                    <button
+                      type="button"
+                      class="main-cart__qty-btn"
+                      data-cart-minus
+                      aria-label="Decrease quantity for {{ item.product.title | escape }}"
+                    >&minus;</button>
+                    <input
+                      type="number"
+                      name="updates[]"
+                      value="{{ item.quantity }}"
+                      min="0"
+                      class="main-cart__qty-input"
+                      aria-label="Quantity for {{ item.product.title | escape }}"
+                      data-cart-qty-input
+                    >
+                    <button
+                      type="button"
+                      class="main-cart__qty-btn"
+                      data-cart-plus
+                      aria-label="Increase quantity for {{ item.product.title | escape }}"
+                    >+</button>
+                  </div>
+                </div>
+
+                <div class="main-cart__col-subtotal main-cart__line-price">
+                  {{ item.final_line_price | money }}
+                </div>
+
+                <div class="main-cart__col-remove">
+                  <a
+                    href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity=0"
+                    class="main-cart__remove"
+                    aria-label="Remove {{ item.product.title | escape }}"
+                  >
+                    {% render 'icon', icon_name: 'close', icon_size: 20, icon_stroke: 1.5 %}
+                  </a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="main-cart__totals">
+          <h2 class="main-cart__totals-heading">{{ section.settings.totals_heading | default: 'CART TOTALS' }}</h2>
+
+          <div class="main-cart__totals-row">
+            <span class="main-cart__totals-label">Subtotal</span>
+            <span class="main-cart__totals-value">{{ cart.items_subtotal_price | money }}</span>
+          </div>
+
+          <div class="main-cart__totals-row">
+            <span class="main-cart__totals-label">Total</span>
+            <span class="main-cart__totals-value main-cart__totals-value--total">{{ cart.total_price | money }}</span>
+          </div>
+
+          <div class="main-cart__actions">
+            <button type="submit" name="update" class="main-cart__btn">
+              {{ section.settings.update_label | default: 'UPDATE CART' }}
+            </button>
+            <a href="{{ routes.all_products_collection_url }}" class="main-cart__btn">
+              {{ section.settings.continue_label | default: 'CONTINUE SHOPPING' }}
+            </a>
+            <button type="submit" name="checkout" class="main-cart__btn">
+              {{ section.settings.checkout_label | default: 'PROCEED TO CHECKOUT' }}
+            </button>
+          </div>
+        </div>
+      {% endform %}
+    {% else %}
+      <div class="main-cart__empty">
+        <p class="main-cart__empty-text">{{ section.settings.empty_text | default: 'Your cart is currently empty.' }}</p>
+        <a href="{{ routes.all_products_collection_url }}" class="main-cart__btn">
+          {{ section.settings.continue_label | default: 'CONTINUE SHOPPING' }}
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+  (function() {
+    function initMainCart(root) {
+      if (!root) return;
+      root.querySelectorAll('[data-cart-row]').forEach(function(row) {
+        const input = row.querySelector('[data-cart-qty-input]');
+        const minus = row.querySelector('[data-cart-minus]');
+        const plus = row.querySelector('[data-cart-plus]');
+        if (!input || !minus || !plus) return;
+
+        minus.addEventListener('click', function() {
+          const val = Math.max(0, (parseInt(input.value, 10) || 0) - 1);
+          input.value = val;
+        });
+
+        plus.addEventListener('click', function() {
+          const val = (parseInt(input.value, 10) || 0) + 1;
+          input.value = val;
+        });
+      });
+    }
+
+    initMainCart(document.getElementById('MainCart-{{ section.id }}'));
+
+    document.addEventListener('shopify:section:load', function(e) {
+      if (e.detail.sectionId === '{{ section.id }}') {
+        initMainCart(document.getElementById('MainCart-{{ section.id }}'));
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Main Cart",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "totals_heading",
+      "label": "Totals heading",
+      "default": "CART TOTALS"
+    },
+    {
+      "type": "text",
+      "id": "update_label",
+      "label": "Update button label",
+      "default": "UPDATE CART"
+    },
+    {
+      "type": "text",
+      "id": "continue_label",
+      "label": "Continue shopping label",
+      "default": "CONTINUE SHOPPING"
+    },
+    {
+      "type": "text",
+      "id": "checkout_label",
+      "label": "Checkout button label",
+      "default": "PROCEED TO CHECKOUT"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty cart text",
+      "default": "Your cart is currently empty."
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ]
+}
+{% endschema %}

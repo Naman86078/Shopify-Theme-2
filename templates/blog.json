@@ -1,0 +1,40 @@
+{
+  "sections": {
+    "page_banner": {
+      "type": "page-banner",
+      "settings": {
+        "heading": "BLOG",
+        "show_breadcrumb": true,
+        "breadcrumb_middle_label": "",
+        "breadcrumb_middle_link": "",
+        "breadcrumb_label": "Blog",
+        "background_color": "#edf1f3",
+        "text_color": "#272727",
+        "accent_color": "#72aec8",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "main_blog": {
+      "type": "main-blog",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "posts_per_page": 9,
+        "show_date": true,
+        "show_tag": true,
+        "show_sidebar": true,
+        "show_search": true,
+        "show_categories": true,
+        "show_tags": true,
+        "show_latest": true,
+        "show_socials": true,
+        "padding_top": 56,
+        "padding_bottom": 64
+      }
+    }
+  },
+  "order": [
+    "page_banner",
+    "main_blog"
+  ]
+}

@@ -74,7 +74,7 @@
       {% endif %}
 
       {% if section.settings.show_account %}
-        <a href="{{ routes.account_url }}" class="site-header__icon-link" aria-label="Account">
+        <a href="https://shopify.com/103974666528/account" class="site-header__icon-link" aria-label="Account">
           {% render 'icon', icon_name: 'user', icon_size: 18, icon_stroke: 2 %}
         </a>
       {% endif %}
@@ -82,7 +82,7 @@
       {% if section.settings.show_cart %}
         <a href="{{ routes.cart_url }}" class="site-header__icon-link" aria-label="Cart">
           {% render 'icon', icon_name: 'shopping-bag', icon_size: 18, icon_stroke: 2 %}
-          <span>({{ cart.item_count }})</span>
+          <span data-cart-count>({{ cart.item_count }})</span>
         </a>
       {% endif %}
 

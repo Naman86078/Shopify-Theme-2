@@ -1,0 +1,319 @@
+<section
+  class="main-blog color-{{ section.settings.color_scheme }}"
+  id="MainBlog-{{ section.id }}"
+  style="
+    background-color: var(--color-background, #ffffff);
+    color: var(--color-text, #272727);
+    --lp-accent-color: var(--color-accent, #72aec8);
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="container">
+    <div class="main-blog__layout {% unless section.settings.show_sidebar %}main-blog__layout--full{% endunless %}">
+      {% if section.settings.show_sidebar %}
+        <aside class="main-blog__sidebar" aria-label="Blog sidebar">
+          {% if section.settings.show_search %}
+            <form action="{{ routes.search_url }}" method="get" role="search" class="mc-sidebar__search">
+              <label for="BlogSearch-{{ section.id }}" class="visually-hidden">Search blog posts</label>
+              <input
+                id="BlogSearch-{{ section.id }}"
+                type="search"
+                name="q"
+                class="mc-sidebar__search-input"
+                placeholder="Search"
+                value="{{ search.terms | escape }}"
+              >
+              <input type="hidden" name="type" value="article">
+              <button type="submit" class="mc-sidebar__search-btn" aria-label="Search">
+                {% render 'icon', icon_name: 'search', icon_size: 16, icon_stroke: 2 %}
+              </button>
+            </form>
+          {% endif %}
+
+          {% if section.settings.show_categories %}
+            <div class="mc-sidebar__group">
+              <h2 class="mc-sidebar__heading">Categories</h2>
+              <ul class="mc-sidebar__list">
+                <li>
+                  <a href="{{ blog.url }}" class="{% if current_tags == blank %}is-active{% endif %}">All</a>
+                </li>
+                {% for tag in blog.all_tags limit: 6 %}
+                  <li>
+                    <a
+                      href="{{ blog.url }}/tagged/{{ tag | handle }}"
+                      class="{% if current_tags contains tag %}is-active{% endif %}"
+                    >
+                      {{ tag }}
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          {% if section.settings.show_tags and blog.all_tags.size > 0 %}
+            <div class="mc-sidebar__group">
+              <h2 class="mc-sidebar__heading">Tags</h2>
+              <ul class="mc-sidebar__list">
+                {% for tag in blog.all_tags limit: 8 %}
+                  <li>
+                    <a
+                      href="{{ blog.url }}/tagged/{{ tag | handle }}"
+                      class="{% if current_tags contains tag %}is-active{% endif %}"
+                    >
+                      {{ tag }}
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          {% if section.settings.show_latest and blog.articles_count > 0 %}
+            <div class="mc-sidebar__group">
+              <h2 class="mc-sidebar__heading">Latest Posts</h2>
+              <div class="mb-latest">
+                {% for latest in blog.articles limit: 3 %}
+                  <a href="{{ latest.url }}" class="mb-latest__item">
+                    <div class="mb-latest__media">
+                      {% if latest.image != blank %}
+                        {% assign latest_alt = latest.image.alt | default: latest.title | escape %}
+                        {{
+                          latest.image
+                          | image_url: width: 160
+                          | image_tag:
+                            class: 'mb-latest__img',
+                            loading: 'lazy',
+                            alt: latest_alt
+                        }}
+                      {% else %}
+                        {{ 'lifestyle-1' | placeholder_svg_tag: 'mb-latest__placeholder' }}
+                      {% endif %}
+                    </div>
+                    <span class="mb-latest__title">{{ latest.title }}</span>
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          {% if section.settings.show_socials %}
+            <div class="mc-sidebar__group">
+              <h2 class="mc-sidebar__heading">Social Links</h2>
+              <ul class="mc-sidebar__list">
+                {% if section.settings.social_instagram != blank %}
+                  <li><a href="{{ section.settings.social_instagram }}" target="_blank" rel="noopener">Instagram</a></li>
+                {% endif %}
+                {% if section.settings.social_linkedin != blank %}
+                  <li><a href="{{ section.settings.social_linkedin }}" target="_blank" rel="noopener">LinkedIn</a></li>
+                {% endif %}
+                {% if section.settings.social_youtube != blank %}
+                  <li><a href="{{ section.settings.social_youtube }}" target="_blank" rel="noopener">YouTube</a></li>
+                {% endif %}
+              </ul>
+            </div>
+          {% endif %}
+        </aside>
+      {% endif %}
+
+      <div class="main-blog__main">
+        {% paginate blog.articles by section.settings.posts_per_page %}
+          {% assign current_start = paginate.current_offset | plus: 1 %}
+          {% assign current_end = paginate.current_offset | plus: blog.articles.size %}
+          {% if blog.articles.size == 0 %}
+            {% assign current_start = 0 %}
+            {% assign current_end = 0 %}
+          {% endif %}
+
+          <div class="main-collection__toolbar">
+            <p class="main-collection__count">
+              Showing {{ current_start }}&ndash;{{ current_end }} of {{ blog.articles_count }} results
+            </p>
+            <span class="main-blog__sort-label">Latest</span>
+          </div>
+
+          {% if blog.articles.size > 0 %}
+            <div class="main-blog__grid">
+              {% for article in blog.articles %}
+                <article class="post-card">
+                  <a href="{{ article.url }}" class="post-card__media">
+                    {% if article.image != blank %}
+                      {% assign post_alt = article.image.alt | default: article.title | escape %}
+                      {{
+                        article.image
+                        | image_url: width: 700
+                        | image_tag:
+                          class: 'post-card__img',
+                          loading: 'lazy',
+                          alt: post_alt
+                      }}
+                    {% else %}
+                      {{ 'lifestyle-1' | placeholder_svg_tag: 'post-card__placeholder' }}
+                    {% endif %}
+                  </a>
+
+                  <div class="post-card__body">
+                    {% if section.settings.show_date or section.settings.show_tag %}
+                      <p class="post-card__meta">
+                        {% if section.settings.show_date %}
+                          <span>{{ article.published_at | date: '%b %d, %Y' }}</span>
+                        {% endif %}
+                        {% if section.settings.show_date and section.settings.show_tag and article.tags.size > 0 %}
+                          <span class="post-card__sep">-</span>
+                        {% endif %}
+                        {% if section.settings.show_tag and article.tags.size > 0 %}
+                          <span>{{ article.tags.first }}</span>
+                        {% endif %}
+                      </p>
+                    {% endif %}
+
+                    <h2 class="post-card__title">
+                      <a href="{{ article.url }}">{{ article.title }}</a>
+                    </h2>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="main-collection__empty">
+              <p>No blog posts found.</p>
+            </div>
+          {% endif %}
+
+          {% if paginate.pages > 1 %}
+            <nav class="main-collection__pagination" aria-label="Pagination">
+              {% if paginate.previous %}
+                <a href="{{ paginate.previous.url }}" class="main-collection__page-btn" aria-label="Previous page">
+                  {% render 'icon', icon_name: 'chevron-left', icon_size: 20, icon_stroke: 1.5 %}
+                </a>
+              {% endif %}
+
+              {% for part in paginate.parts %}
+                {% if part.is_link %}
+                  <a href="{{ part.url }}" class="main-collection__page-num">{{ part.title }}</a>
+                {% elsif part.title == paginate.current_page %}
+                  <span class="main-collection__page-num is-active" aria-current="page">{{ part.title }}</span>
+                {% else %}
+                  <span class="main-collection__page-ellipsis">{{ part.title }}</span>
+                {% endif %}
+              {% endfor %}
+
+              {% if paginate.next %}
+                <a href="{{ paginate.next.url }}" class="main-collection__page-btn main-collection__page-btn--next" aria-label="Next page">
+                  {% render 'icon', icon_name: 'chevron-right', icon_size: 20, icon_stroke: 1.5 %}
+                </a>
+              {% endif %}
+            </nav>
+          {% endif %}
+        {% endpaginate %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Main Blog",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "posts_per_page",
+      "label": "Posts per page",
+      "min": 3,
+      "max": 18,
+      "step": 3,
+      "default": 9
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show publish date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tag",
+      "label": "Show first tag",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sidebar",
+      "label": "Show sidebar",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search box",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_categories",
+      "label": "Show categories",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show tags",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_latest",
+      "label": "Show latest posts",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_socials",
+      "label": "Show social links",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "social_instagram",
+      "label": "Instagram URL"
+    },
+    {
+      "type": "url",
+      "id": "social_linkedin",
+      "label": "LinkedIn URL"
+    },
+    {
+      "type": "url",
+      "id": "social_youtube",
+      "label": "YouTube URL"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ]
+}
+{% endschema %}

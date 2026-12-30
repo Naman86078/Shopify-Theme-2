@@ -208,14 +208,84 @@
           {% endif %}
 
           {% if section.settings.show_price_filter %}
+            {% assign price_filter = collection.filters | where: 'type', 'price_range' | first %}
+            {% assign max_price = 5000 %}
+            {% assign current_min = 0 %}
+            {% assign current_max = max_price %}
+            {% if price_filter %}
+              {% assign max_price = price_filter.range_max | divided_by: 100.0 | ceil %}
+              {% if price_filter.min_value.value %}
+                {% assign current_min = price_filter.min_value.value | divided_by: 100.0 | floor %}
+              {% endif %}
+              {% if price_filter.max_value.value %}
+                {% assign current_max = price_filter.max_value.value | divided_by: 100.0 | ceil %}
+              {% else %}
+                {% assign current_max = max_price %}
+              {% endif %}
+            {% endif %}
+
             <div class="mc-sidebar__group">
               <h2 class="mc-sidebar__heading">Filter by Price</h2>
-              <ul class="mc-sidebar__list">
-                <li><a href="{{ collection.url }}?filter.v.price.lte=500">Under {{ 50000 | money_without_trailing_zeros }}</a></li>
-                <li><a href="{{ collection.url }}?filter.v.price.gte=500&filter.v.price.lte=1000">{{ 50000 | money_without_trailing_zeros }} - {{ 100000 | money_without_trailing_zeros }}</a></li>
-                <li><a href="{{ collection.url }}?filter.v.price.gte=1000&filter.v.price.lte=1500">{{ 100000 | money_without_trailing_zeros }} - {{ 150000 | money_without_trailing_zeros }}</a></li>
-                <li><a href="{{ collection.url }}?filter.v.price.gte=1500">Over {{ 150000 | money_without_trailing_zeros }}</a></li>
-              </ul>
+              <form method="get" action="{{ collection.url }}" class="mc-price-filter" data-price-filter>
+                {% if collection.sort_by != blank %}
+                  <input type="hidden" name="sort_by" value="{{ collection.sort_by }}">
+                {% endif %}
+
+                <div class="mc-price-filter__slider">
+                  <div class="mc-price-filter__track" data-price-track></div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="{{ max_price }}"
+                    value="{{ current_min }}"
+                    class="mc-price-filter__range"
+                    aria-label="Minimum price"
+                    data-price-range-min
+                  >
+                  <input
+                    type="range"
+                    min="0"
+                    max="{{ max_price }}"
+                    value="{{ current_max }}"
+                    class="mc-price-filter__range"
+                    aria-label="Maximum price"
+                    data-price-range-max
+                  >
+                </div>
+
+                <div class="mc-price-filter__inputs">
+                  <label class="mc-price-filter__field">
+                    <span>{{ cart.currency.symbol }}</span>
+                    <input
+                      type="number"
+                      name="filter.v.price.gte"
+                      min="0"
+                      max="{{ max_price }}"
+                      value="{{ current_min }}"
+                      class="mc-price-filter__num"
+                      data-price-input-min
+                    >
+                  </label>
+                  <span class="mc-price-filter__dash">&ndash;</span>
+                  <label class="mc-price-filter__field">
+                    <span>{{ cart.currency.symbol }}</span>
+                    <input
+                      type="number"
+                      name="filter.v.price.lte"
+                      min="0"
+                      max="{{ max_price }}"
+                      value="{{ current_max }}"
+                      class="mc-price-filter__num"
+                      data-price-input-max
+                    >
+                  </label>
+                </div>
+
+                <div class="mc-price-filter__actions">
+                  <button type="submit" class="mc-price-filter__btn">Apply</button>
+                  <a href="{{ collection.url }}" class="mc-price-filter__reset">Reset</a>
+                </div>
+              </form>
             </div>
           {% endif %}
         </aside>
@@ -227,13 +297,78 @@
 <script>
   (function() {
     const sortSelect = document.getElementById('SortBy-{{ section.id }}');
-    if (!sortSelect) return;
-    sortSelect.addEventListener('change', function() {
-      const url = new URL(window.location.href);
-      url.searchParams.set('sort_by', this.value);
-      url.searchParams.delete('page');
-      window.location.href = url.toString();
+    if (sortSelect) {
+      sortSelect.addEventListener('change', function() {
+        const url = new URL(window.location.href);
+        url.searchParams.set('sort_by', this.value);
+        url.searchParams.delete('page');
+        window.location.href = url.toString();
+      });
+    }
+
+    const root = document.getElementById('MainCollection-{{ section.id }}');
+    const filterForm = root ? root.querySelector('[data-price-filter]') : null;
+    if (!filterForm) return;
+
+    const rangeMin = filterForm.querySelector('[data-price-range-min]');
+    const rangeMax = filterForm.querySelector('[data-price-range-max]');
+    const inputMin = filterForm.querySelector('[data-price-input-min]');
+    const inputMax = filterForm.querySelector('[data-price-input-max]');
+    const track = filterForm.querySelector('[data-price-track]');
+    if (!rangeMin || !rangeMax || !inputMin || !inputMax || !track) return;
+
+    const maxLimit = parseFloat(rangeMax.max) || 1;
+
+    function updateTrack() {
+      const minVal = parseFloat(rangeMin.value) || 0;
+      const maxVal = parseFloat(rangeMax.value) || maxLimit;
+      const leftPct = (minVal / maxLimit) * 100;
+      const rightPct = (maxVal / maxLimit) * 100;
+      track.style.left = leftPct + '%';
+      track.style.width = Math.max(0, rightPct - leftPct) + '%';
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('filter.v.price.gte')) {
+      const v = Math.max(0, Math.min(maxLimit, parseFloat(params.get('filter.v.price.gte')) || 0));
+      rangeMin.value = v;
+      inputMin.value = v;
+    }
+    if (params.has('filter.v.price.lte')) {
+      const v = Math.max(0, Math.min(maxLimit, parseFloat(params.get('filter.v.price.lte')) || maxLimit));
+      rangeMax.value = v;
+      inputMax.value = v;
+    }
+
+    rangeMin.addEventListener('input', function() {
+      if (parseFloat(rangeMin.value) > parseFloat(rangeMax.value)) {
+        rangeMin.value = rangeMax.value;
+      }
+      inputMin.value = rangeMin.value;
+      updateTrack();
     });
+
+    rangeMax.addEventListener('input', function() {
+      if (parseFloat(rangeMax.value) < parseFloat(rangeMin.value)) {
+        rangeMax.value = rangeMin.value;
+      }
+      inputMax.value = rangeMax.value;
+      updateTrack();
+    });
+
+    inputMin.addEventListener('input', function() {
+      const v = Math.max(0, Math.min(parseFloat(rangeMax.value), parseFloat(inputMin.value) || 0));
+      rangeMin.value = v;
+      updateTrack();
+    });
+
+    inputMax.addEventListener('input', function() {
+      const v = Math.min(maxLimit, Math.max(parseFloat(rangeMin.value), parseFloat(inputMax.value) || 0));
+      rangeMax.value = v;
+      updateTrack();
+    });
+
+    updateTrack();
   })();
 </script>
 
