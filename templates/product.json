@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main_product": {
@@ -35,7 +44,33 @@
         "show_category": true,
         "show_tags": true,
         "show_tabs": true,
+        "additional_info": "",
         "padding_top": 56,
+        "padding_bottom": 48
+      }
+    },
+    "product_addons_i7GWqX": {
+      "type": "product-addons",
+      "blocks": {
+        "addon_xLnntc": {
+          "type": "addon",
+          "settings": {
+            "collection": "add-ons",
+            "product_position": 1,
+            "product": "keyboard-dust-cover-and-cleaning-brush"
+          }
+        }
+      },
+      "block_order": [
+        "addon_xLnntc"
+      ],
+      "name": "Product Add-ons",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "heading": "FREQUENTLY BOUGHT TOGETHER",
+        "subtext": "Select accessories to bundle with this product.",
+        "button_label": "ADD SELECTED TO CART",
+        "padding_top": 24,
         "padding_bottom": 48
       }
     },
@@ -56,6 +91,7 @@
   },
   "order": [
     "main_product",
+    "product_addons_i7GWqX",
     "related_products"
   ]
 }

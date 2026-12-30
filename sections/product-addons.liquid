@@ -1,0 +1,401 @@
+{% assign main_variant = product.selected_or_first_available_variant %}
+
+<section
+  class="product-addons color-{{ section.settings.color_scheme }}"
+  id="ProductAddons-{{ section.id }}"
+  style="
+    background-color: var(--color-background, #ffffff);
+    color: var(--color-text, #272727);
+    --pa-accent: var(--color-accent, #72aec8);
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="container">
+    <div class="product-addons__box">
+      <div class="product-addons__header">
+        {% if section.settings.heading != blank %}
+          <h2 class="product-addons__heading">{{ section.settings.heading }}</h2>
+        {% endif %}
+        {% if section.settings.subtext != blank %}
+          <p class="product-addons__subtext">{{ section.settings.subtext }}</p>
+        {% endif %}
+      </div>
+
+      <div class="product-addons__list">
+        {% if product != blank and main_variant != blank %}
+          <label class="product-addons__item product-addons__item--main">
+            <input
+              type="checkbox"
+              class="product-addons__checkbox"
+              checked
+              disabled
+              data-addon-main
+              data-variant-id="{{ main_variant.id }}"
+              data-price="{{ main_variant.price }}"
+              data-available="{{ main_variant.available }}"
+            >
+            <div class="product-addons__media">
+              {% if product.featured_image != blank %}
+                {% assign main_alt = product.featured_image.alt | default: product.title | escape %}
+                {{
+                  product.featured_image
+                  | image_url: width: 180
+                  | image_tag:
+                    class: 'product-addons__img',
+                    loading: 'lazy',
+                    alt: main_alt
+                }}
+              {% else %}
+                {{ 'product-1' | placeholder_svg_tag: 'product-addons__placeholder' }}
+              {% endif %}
+            </div>
+            <div class="product-addons__info">
+              <span class="product-addons__badge">This item</span>
+              <span class="product-addons__title">{{ product.title }}</span>
+            </div>
+            <span class="product-addons__price" data-addon-main-price>
+              {{ main_variant.price | money }}
+            </span>
+          </label>
+        {% endif %}
+
+        {% for block in section.blocks %}
+          {% assign addon_product = block.settings.product %}
+          {% if addon_product == blank and block.settings.collection != blank %}
+            {% assign pick_index = block.settings.product_position | default: 1 | minus: 1 %}
+            {% assign addon_product = block.settings.collection.products[pick_index] %}
+          {% endif %}
+
+          {% if addon_product != blank and addon_product.title != blank %}
+            {% if product != blank and addon_product.id == product.id %}
+              {% continue %}
+            {% endif %}
+            {% assign addon_variant = addon_product.selected_or_first_available_variant %}
+            <label
+              class="product-addons__item {% unless addon_variant.available %}is-soldout{% endunless %}"
+              {{ block.shopify_attributes }}
+            >
+              <input
+                type="checkbox"
+                class="product-addons__checkbox"
+                data-addon-checkbox
+                data-variant-id="{{ addon_variant.id }}"
+                data-price="{{ addon_variant.price }}"
+                {% unless addon_variant.available %}disabled{% endunless %}
+              >
+              <div class="product-addons__media">
+                {% if addon_product.featured_image != blank %}
+                  {% assign addon_alt = addon_product.featured_image.alt | default: addon_product.title | escape %}
+                  {{
+                    addon_product.featured_image
+                    | image_url: width: 180
+                    | image_tag:
+                      class: 'product-addons__img',
+                      loading: 'lazy',
+                      alt: addon_alt
+                  }}
+                {% else %}
+                  {{ 'product-2' | placeholder_svg_tag: 'product-addons__placeholder' }}
+                {% endif %}
+              </div>
+              <div class="product-addons__info">
+                <a href="{{ addon_product.url }}" class="product-addons__title">{{ addon_product.title }}</a>
+                {% unless addon_product.has_only_default_variant %}
+                  <span class="product-addons__variant">{{ addon_variant.title }}</span>
+                {% endunless %}
+                {% unless addon_variant.available %}
+                  <span class="product-addons__soldout">Sold out</span>
+                {% endunless %}
+              </div>
+              <span class="product-addons__price">{{ addon_variant.price | money }}</span>
+            </label>
+          {% elsif request.design_mode %}
+            <div class="product-addons__item" style="display:block;" {{ block.shopify_attributes }}>
+              <span class="product-addons__subtext">This product is not published to the <strong>Online Store</strong> sales channel yet. Open Products → select it → Include in sales channels → check <strong>Online Store</strong>.</span>
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        {% if section.blocks.size == 0 %}
+          <p class="product-addons__subtext">Click "Add Add-on Product" in the section settings to choose a collection/product.</p>
+        {% endif %}
+      </div>
+
+      <div class="product-addons__footer">
+        <div class="product-addons__summary">
+          <span class="product-addons__summary-label" data-addon-summary>
+            {% if product != blank %}This item{% else %}0 items selected{% endif %}
+          </span>
+          <span class="product-addons__total">
+            Total: <strong data-addon-total>{{ main_variant.price | default: 0 | money }}</strong>
+          </span>
+        </div>
+
+        <button
+          type="button"
+          class="product-addons__btn"
+          data-addon-submit
+          {% if product != blank and main_variant.available == false %}disabled{% endif %}
+        >
+          {{ section.settings.button_label | default: 'ADD SELECTED TO CART' }}
+        </button>
+      </div>
+
+      <p class="product-addons__status" data-addon-status role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function() {
+    function initProductAddons(root) {
+      if (!root) return;
+      const moneyFormat = {{ shop.money_format | json }};
+      const mainCheckbox = root.querySelector('[data-addon-main]');
+      const mainPriceEl = root.querySelector('[data-addon-main-price]');
+      const addonCheckboxes = Array.from(root.querySelectorAll('[data-addon-checkbox]'));
+      const totalEl = root.querySelector('[data-addon-total]');
+      const summaryEl = root.querySelector('[data-addon-summary]');
+      const submitBtn = root.querySelector('[data-addon-submit]');
+      const statusEl = root.querySelector('[data-addon-status]');
+
+      function formatMoney(cents) {
+        const value = (cents / 100).toFixed(2);
+        return moneyFormat
+          .replace(/\{\{\s*amount_no_decimals\s*\}\}/g, Math.round(cents / 100))
+          .replace(/\{\{\s*amount_with_comma_separator\s*\}\}/g, value.replace('.', ','))
+          .replace(/\{\{\s*amount\s*\}\}/g, value);
+      }
+
+      function syncMainVariantFromProductForm() {
+        const formVariantInput = document.querySelector('[data-variant-id]');
+        const formVariantsEl = document.querySelector('script[id^="ProductVariants-"]');
+        if (!mainCheckbox || !formVariantInput || !formVariantsEl) return;
+
+        try {
+          const variants = JSON.parse(formVariantsEl.textContent);
+          const match = variants.find(function(v) {
+            return String(v.id) === String(formVariantInput.value);
+          });
+          if (match) {
+            mainCheckbox.dataset.variantId = match.id;
+            mainCheckbox.dataset.price = match.price;
+            mainCheckbox.dataset.available = String(match.available);
+            if (mainPriceEl) mainPriceEl.textContent = formatMoney(match.price);
+          }
+        } catch (err) {
+          // keep server-rendered defaults
+        }
+      }
+
+      function updateTotals() {
+        let total = 0;
+        let addonCount = 0;
+        const hasMain = mainCheckbox && mainCheckbox.dataset.available !== 'false';
+
+        if (hasMain) {
+          total += parseInt(mainCheckbox.dataset.price, 10) || 0;
+        }
+
+        addonCheckboxes.forEach(function(cb) {
+          const row = cb.closest('.product-addons__item');
+          if (row) row.classList.toggle('is-selected', cb.checked);
+          if (cb.checked && !cb.disabled) {
+            total += parseInt(cb.dataset.price, 10) || 0;
+            addonCount += 1;
+          }
+        });
+
+        if (totalEl) totalEl.textContent = formatMoney(total);
+        if (summaryEl) {
+          if (hasMain) {
+            summaryEl.textContent = addonCount > 0
+              ? 'This item + ' + addonCount + ' add-on' + (addonCount > 1 ? 's' : '')
+              : 'This item';
+          } else {
+            summaryEl.textContent = addonCount + ' add-on' + (addonCount !== 1 ? 's' : '') + ' selected';
+          }
+        }
+        if (submitBtn) {
+          submitBtn.disabled = !hasMain && addonCount === 0;
+        }
+      }
+
+      addonCheckboxes.forEach(function(cb) {
+        cb.addEventListener('change', updateTotals);
+      });
+
+      document.querySelectorAll('.main-product__option-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          setTimeout(function() {
+            syncMainVariantFromProductForm();
+            updateTotals();
+          }, 0);
+        });
+      });
+
+      if (submitBtn) {
+        submitBtn.addEventListener('click', function() {
+          syncMainVariantFromProductForm();
+          const items = [];
+          const hasMain = mainCheckbox && mainCheckbox.dataset.available !== 'false';
+
+          if (hasMain) {
+            const qtyInput = document.querySelector('[data-qty-input]');
+            const qty = qtyInput ? Math.max(1, parseInt(qtyInput.value, 10) || 1) : 1;
+            items.push({ id: Number(mainCheckbox.dataset.variantId), quantity: qty });
+          }
+
+          addonCheckboxes.forEach(function(cb) {
+            if (cb.checked && !cb.disabled) {
+              items.push({ id: Number(cb.dataset.variantId), quantity: 1 });
+            }
+          });
+
+          if (items.length === 0) return;
+
+          const originalLabel = submitBtn.textContent;
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Adding...';
+          if (statusEl) {
+            statusEl.textContent = '';
+            statusEl.className = 'product-addons__status';
+          }
+
+          fetch('/cart/add.js', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json'
+            },
+            body: JSON.stringify({ items: items })
+          })
+            .then(function(res) {
+              if (!res.ok) throw new Error('Failed to add items');
+              return fetch('/cart.js', { headers: { Accept: 'application/json' } });
+            })
+            .then(function(res) {
+              return res.json();
+            })
+            .then(function(cart) {
+              document.querySelectorAll('[data-cart-count]').forEach(function(el) {
+                el.textContent = '(' + cart.item_count + ')';
+              });
+              if (statusEl) {
+                statusEl.textContent = 'Added ' + items.length + ' item' + (items.length > 1 ? 's' : '') + ' to cart.';
+                statusEl.classList.add('is-success');
+              }
+              submitBtn.textContent = 'Added!';
+              setTimeout(function() {
+                submitBtn.textContent = originalLabel;
+                submitBtn.disabled = false;
+              }, 1400);
+            })
+            .catch(function() {
+              if (statusEl) {
+                statusEl.textContent = 'Could not add selected items. Please try again.';
+                statusEl.classList.add('is-error');
+              }
+              submitBtn.textContent = originalLabel;
+              submitBtn.disabled = false;
+            });
+        });
+      }
+
+      updateTotals();
+    }
+
+    initProductAddons(document.getElementById('ProductAddons-{{ section.id }}'));
+
+    document.addEventListener('shopify:section:load', function(e) {
+      if (e.detail.sectionId === '{{ section.id }}') {
+        initProductAddons(document.getElementById('ProductAddons-{{ section.id }}'));
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product Add-ons",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "FREQUENTLY BOUGHT TOGETHER"
+    },
+    {
+      "type": "text",
+      "id": "subtext",
+      "label": "Subtext",
+      "default": "Select accessories to bundle with this product."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "ADD SELECTED TO CART"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "addon",
+      "name": "Add-on Product",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "range",
+          "id": "product_position",
+          "label": "Product # from collection (if product below is empty)",
+          "min": 1,
+          "max": 20,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Or select exact product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Add-ons"
+    }
+  ]
+}
+{% endschema %}
